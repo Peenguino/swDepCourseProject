@@ -1,0 +1,3 @@
+fcbbc8415d80ff6f03af2bb926e623892194da711e8d60b6ab126aa7403fcd75  src/main/java/org/apache/commons/imaging/formats/png/PngWriter.java
+7d30e50225ef572f8b5a79049786d8f30beab776796edcfc434f802001aa3d16  src/main/java/org/apache/commons/imaging/formats/png/PngCrc.java
+c453bcf9fb6c8deb412022ad3d8a49589450507c83bab451548bd5c227e9dcdd  src/main/java/org/apache/commons/imaging/palette/PaletteFactory.java

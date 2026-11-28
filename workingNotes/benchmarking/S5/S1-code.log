@@ -1,0 +1,386 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24668 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] -----------------< org.apache.commons:commons-imaging >-----------------
+[INFO] Building Apache Commons Imaging 1.0.0-alpha7-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ commons-imaging ---
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-maven-version) @ commons-imaging ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireMavenVersion passed
+[INFO] 
+[INFO] --- enforcer:3.6.3:enforce (enforce-java-version) @ commons-imaging ---
+[INFO] Rule 0: org.apache.maven.enforcer.rules.version.RequireJavaVersion passed
+[INFO] 
+[INFO] --- apache-rat:0.18:check (rat-check) @ commons-imaging ---
+[INFO] No issues found.
+[INFO] 
+[INFO] --- artifact:3.7.0:check-buildplan (check-buildplan) @ commons-imaging ---
+[INFO] No known issue in 22 plugins
+[INFO] 
+[INFO] --- build-helper:3.6.2:parse-version (parse-version) @ commons-imaging ---
+[INFO] 
+[INFO] --- antrun:3.2.0:run (javadoc.resources) @ commons-imaging ---
+[INFO] Executing tasks
+[INFO]      [copy] Copying 2 files to /tmp/claude-1000/-home-peenguino-swDepCourseProject/19fa8319-3e68-497b-965c-d57edb12238d/scratchpad/bench-s5-S1/target/apidocs/META-INF
+[INFO] Executed tasks
+[INFO] 
+[INFO] --- remote-resources:3.3.0:process (process-resource-bundles) @ commons-imaging ---
+[INFO] Skipping remote resources execution.
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ commons-imaging ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 2 resources from . to target/classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ commons-imaging ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 416 source files with javac [debug release 8] to target/classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] 
+[INFO] --- bundle:6.2.0:manifest (bundle-manifest) @ commons-imaging ---
+[INFO] No MANIFEST.MF file found, generating manifest.
+[INFO] Writing manifest: /tmp/claude-1000/-home-peenguino-swDepCourseProject/19fa8319-3e68-497b-965c-d57edb12238d/scratchpad/bench-s5-S1/target/osgi/MANIFEST.MF
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ commons-imaging ---
+[INFO] Copying 184 resources from src/test/resources to target/test-classes
+[INFO] Copying 2 resources from . to target/test-classes/META-INF
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ commons-imaging ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 273 source files with javac [debug release 8] to target/test-classes
+[WARNING] source value 8 is obsolete and will be removed in a future release
+[WARNING] target value 8 is obsolete and will be removed in a future release
+[WARNING] To suppress warnings about obsolete options, use -Xlint:-options.
+[INFO] /tmp/claude-1000/-home-peenguino-swDepCourseProject/19fa8319-3e68-497b-965c-d57edb12238d/scratchpad/bench-s5-S1/src/test/java/org/apache/commons/imaging/bytesource/ByteSourceImageTest.java: Some input files use unchecked or unsafe operations.
+[INFO] /tmp/claude-1000/-home-peenguino-swDepCourseProject/19fa8319-3e68-497b-965c-d57edb12238d/scratchpad/bench-s5-S1/src/test/java/org/apache/commons/imaging/bytesource/ByteSourceImageTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (prepare-agent) @ commons-imaging ---
+[INFO] argLine set to -javaagent:/home/peenguino/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/tmp/claude-1000/-home-peenguino-swDepCourseProject/19fa8319-3e68-497b-965c-d57edb12238d/scratchpad/bench-s5-S1/target/jacoco.exec,exclclassloader=jdk.internal.loader.ClassLoaders$PlatformClassLoader -Xmx512m
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ commons-imaging ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- animal-sniffer:1.28:check (check-java-api) @ commons-imaging ---
+[INFO] Checking unresolved references to org.codehaus.mojo.signature:java18:1.0
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ commons-imaging ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] --- exec:3.6.4:exec (benchmark) @ commons-imaging ---
+[INFO] Loaded 50 auto-discovered prefixes for remote repository ow2-snapshot (prefixes-ow2-snapshot.txt)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 27.0.1.1, OpenJDK 64-Bit Server VM, 27.0.1.1
+# VM invoker: /usr/lib/jvm/java-27-openjdk/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.apache.commons.imaging.formats.png.PngCrcTest_JU5Benchmark.benchmark_testCrc
+
+# Run progress: 0.00% complete, ETA 00:02:00
+# Fork: 1 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 3950.164 us/op
+# Warmup Iteration   2: 1714.317 us/op
+# Warmup Iteration   3: 1197.199 us/op
+# Warmup Iteration   4: 941.282 us/op
+# Warmup Iteration   5: 631.277 us/op
+Iteration   1: 521.946 us/op
+Iteration   2: 408.585 us/op
+Iteration   3: 366.696 us/op
+Iteration   4: 287.091 us/op
+Iteration   5: 282.069 us/op
+
+# Run progress: 8.33% complete, ETA 00:01:53
+# Fork: 2 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 5361.825 us/op
+# Warmup Iteration   2: 1751.940 us/op
+# Warmup Iteration   3: 1168.156 us/op
+# Warmup Iteration   4: 905.684 us/op
+# Warmup Iteration   5: 667.739 us/op
+Iteration   1: 551.302 us/op
+Iteration   2: 400.298 us/op
+Iteration   3: 357.739 us/op
+Iteration   4: 273.843 us/op
+Iteration   5: 242.788 us/op
+
+# Run progress: 16.67% complete, ETA 00:01:43
+# Fork: 3 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4205.647 us/op
+# Warmup Iteration   2: 1761.872 us/op
+# Warmup Iteration   3: 1162.989 us/op
+# Warmup Iteration   4: 900.042 us/op
+# Warmup Iteration   5: 651.360 us/op
+Iteration   1: 496.666 us/op
+Iteration   2: 410.432 us/op
+Iteration   3: 336.149 us/op
+Iteration   4: 295.072 us/op
+Iteration   5: 255.561 us/op
+
+
+Result "org.apache.commons.imaging.formats.png.PngCrcTest_JU5Benchmark.benchmark_testCrc":
+  365.749 ±(99.9%) 105.300 us/op [Average]
+  (min, avg, max) = (242.788, 365.749, 551.302), stdev = 98.498
+  CI (99.9%): [260.449, 471.049] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 27.0.1.1, OpenJDK 64-Bit Server VM, 27.0.1.1
+# VM invoker: /usr/lib/jvm/java-27-openjdk/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.apache.commons.imaging.formats.png.PngWritePredictorTest_JU5Benchmark.benchmark_testWriteWithPredictor
+
+# Run progress: 25.00% complete, ETA 00:01:32
+# Fork: 1 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 31503.737 us/op
+# Warmup Iteration   2: 13664.542 us/op
+# Warmup Iteration   3: 12899.576 us/op
+# Warmup Iteration   4: 12436.347 us/op
+# Warmup Iteration   5: 12358.737 us/op
+Iteration   1: 12292.894 us/op
+Iteration   2: 12133.051 us/op
+Iteration   3: 12107.836 us/op
+Iteration   4: 12024.512 us/op
+Iteration   5: 12047.294 us/op
+
+# Run progress: 33.33% complete, ETA 00:01:22
+# Fork: 2 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 27866.393 us/op
+# Warmup Iteration   2: 13676.195 us/op
+# Warmup Iteration   3: 12843.192 us/op
+# Warmup Iteration   4: 12436.567 us/op
+# Warmup Iteration   5: 12443.231 us/op
+Iteration   1: 12166.991 us/op
+Iteration   2: 12086.328 us/op
+Iteration   3: 12007.952 us/op
+Iteration   4: 11988.679 us/op
+Iteration   5: 12040.999 us/op
+
+# Run progress: 41.67% complete, ETA 00:01:12
+# Fork: 3 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 31375.817 us/op
+# Warmup Iteration   2: 14281.393 us/op
+# Warmup Iteration   3: 13128.739 us/op
+# Warmup Iteration   4: 12329.353 us/op
+# Warmup Iteration   5: 12341.153 us/op
+Iteration   1: 12136.717 us/op
+Iteration   2: 12044.287 us/op
+Iteration   3: 11983.541 us/op
+Iteration   4: 11972.304 us/op
+Iteration   5: 11932.135 us/op
+
+
+Result "org.apache.commons.imaging.formats.png.PngWritePredictorTest_JU5Benchmark.benchmark_testWriteWithPredictor":
+  12064.368 ±(99.9%) 98.693 us/op [Average]
+  (min, avg, max) = (11932.135, 12064.368, 12292.894), stdev = 92.317
+  CI (99.9%): [11965.675, 12163.061] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 27.0.1.1, OpenJDK 64-Bit Server VM, 27.0.1.1
+# VM invoker: /usr/lib/jvm/java-27-openjdk/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.apache.commons.imaging.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testHasTransparency
+
+# Run progress: 50.00% complete, ETA 00:01:02
+# Fork: 1 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4655.788 us/op
+# Warmup Iteration   2: 2064.592 us/op
+# Warmup Iteration   3: 1354.136 us/op
+# Warmup Iteration   4: 1099.099 us/op
+# Warmup Iteration   5: 747.412 us/op
+Iteration   1: 586.147 us/op
+Iteration   2: 484.929 us/op
+Iteration   3: 418.948 us/op
+Iteration   4: 350.644 us/op
+Iteration   5: 316.972 us/op
+
+# Run progress: 58.33% complete, ETA 00:00:51
+# Fork: 2 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4095.613 us/op
+# Warmup Iteration   2: 1743.585 us/op
+# Warmup Iteration   3: 1226.717 us/op
+# Warmup Iteration   4: 1153.933 us/op
+# Warmup Iteration   5: 770.460 us/op
+Iteration   1: 613.475 us/op
+Iteration   2: 460.559 us/op
+Iteration   3: 392.777 us/op
+Iteration   4: 352.359 us/op
+Iteration   5: 302.221 us/op
+
+# Run progress: 66.67% complete, ETA 00:00:41
+# Fork: 3 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4276.314 us/op
+# Warmup Iteration   2: 1884.424 us/op
+# Warmup Iteration   3: 1235.454 us/op
+# Warmup Iteration   4: 975.891 us/op
+# Warmup Iteration   5: 731.847 us/op
+Iteration   1: 548.359 us/op
+Iteration   2: 446.810 us/op
+Iteration   3: 387.499 us/op
+Iteration   4: 337.691 us/op
+Iteration   5: 287.932 us/op
+
+
+Result "org.apache.commons.imaging.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testHasTransparency":
+  419.155 ±(99.9%) 109.907 us/op [Average]
+  (min, avg, max) = (287.932, 419.155, 613.475), stdev = 102.807
+  CI (99.9%): [309.248, 529.062] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 27.0.1.1, OpenJDK 64-Bit Server VM, 27.0.1.1
+# VM invoker: /usr/lib/jvm/java-27-openjdk/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 5 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.apache.commons.imaging.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testIsGrayscale
+
+# Run progress: 75.00% complete, ETA 00:00:31
+# Fork: 1 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 3902.146 us/op
+# Warmup Iteration   2: 1773.903 us/op
+# Warmup Iteration   3: 1314.870 us/op
+# Warmup Iteration   4: 1085.757 us/op
+# Warmup Iteration   5: 820.169 us/op
+Iteration   1: 607.682 us/op
+Iteration   2: 496.704 us/op
+Iteration   3: 455.074 us/op
+Iteration   4: 355.577 us/op
+Iteration   5: 310.977 us/op
+
+# Run progress: 83.33% complete, ETA 00:00:20
+# Fork: 2 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4301.400 us/op
+# Warmup Iteration   2: 1839.447 us/op
+# Warmup Iteration   3: 1296.441 us/op
+# Warmup Iteration   4: 1038.729 us/op
+# Warmup Iteration   5: 760.346 us/op
+Iteration   1: 594.019 us/op
+Iteration   2: 473.122 us/op
+Iteration   3: 418.717 us/op
+Iteration   4: 345.540 us/op
+Iteration   5: 317.904 us/op
+
+# Run progress: 91.67% complete, ETA 00:00:10
+# Fork: 3 of 3
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/peenguino/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 4474.257 us/op
+# Warmup Iteration   2: 1750.360 us/op
+# Warmup Iteration   3: 1276.711 us/op
+# Warmup Iteration   4: 1016.760 us/op
+# Warmup Iteration   5: 772.009 us/op
+Iteration   1: 630.126 us/op
+Iteration   2: 522.343 us/op
+Iteration   3: 372.847 us/op
+Iteration   4: 329.041 us/op
+Iteration   5: 298.160 us/op
+
+
+Result "org.apache.commons.imaging.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testIsGrayscale":
+  435.189 ±(99.9%) 122.545 us/op [Average]
+  (min, avg, max) = (298.160, 435.189, 630.126), stdev = 114.629
+  CI (99.9%): [312.644, 557.734] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:02:03
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                                                                                Mode  Cnt      Score     Error  Units
+o.a.c.i.formats.png.PngCrcTest_JU5Benchmark.benchmark_testCrc                            avgt   15    365.749 ± 105.300  us/op
+o.a.c.i.formats.png.PngWritePredictorTest_JU5Benchmark.benchmark_testWriteWithPredictor  avgt   15  12064.368 ±  98.693  us/op
+o.a.c.i.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testHasTransparency            avgt   15    419.155 ± 109.907  us/op
+o.a.c.i.palette.PaletteFactoryTest_JU5Benchmark.benchmark_testIsGrayscale                avgt   15    435.189 ± 122.545  us/op
+
+Benchmark result is saved to target/jmh-result._JU5Benchmark.json
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:19 min
+[INFO] Finished at: 2026-11-28T13:57:06+01:00
+[INFO] ------------------------------------------------------------------------

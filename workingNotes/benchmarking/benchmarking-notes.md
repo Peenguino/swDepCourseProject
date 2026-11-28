@@ -298,10 +298,10 @@ con `jdkCrc32`.
 1. ~~**S3 con AMBER sul codice S2**~~ **fatto** (vedi # S3 AMBER) (`d0b82c97`): verifica compatibilita' AMBER (jar esteso su JDK 27, servizio JPT),
    poi esecuzione B1-B4 con `@DynamicHalt`. Domande: quanto warm-up si risparmia/spende rispetto a 5 x 1 s? i punteggi
    restano dentro l'errore di S2? il warm-up fisso era sovradimensionato?
-2. **Annullamento di H2, documentato:** `PaletteFactory.java` riportato byte per byte alla versione del commit S1
+2. ~~**Annullamento di H2, documentato:**~~ **fatto** (vedi # Annullamento H2) `PaletteFactory.java` riportato byte per byte alla versione del commit S1
    (`b59fbc55`), cosi' i numeri B2 di S1 restano validi senza rieseguire. Nel report: "ipotesi smentita dalla misura,
    modifica annullata".
-3. **JU2JMH sugli stessi metodi**, eseguito sul codice di S1 e di S2 (stessa config fissa, copia isolata con i tre file
+3. ~~**JU2JMH sugli stessi metodi**~~ **fatto** (vedi # JU2JMH, # S5), eseguito sul codice di S1 e di S2 (stessa config fissa, copia isolata con i tre file
    `src/main` di `b59fbc55`). Domanda: un benchmark generato in automatico dai test avrebbe visto le stesse cose,
    in particolare la regressione H2?
    - `PngWritePredictorTest#testWriteWithPredictor` -> B1 (H1 ramo predictor + H3);
@@ -462,3 +462,161 @@ questa configurazione di AMBER il suo valore e' di verifica (la serie e' stabile
 **Limiti da citare nel report:** (a) jar AMBER pubblicato diverso dal sorgente (iterazioni da 100 ms riprodotte via
 CLI); (b) tutti gli endpoint del servizio usano FCN (bug `setup.py`), quindi "oscnn" e' nominale; (c) servizio senza
 Docker (venv Python 3.9 + wrapper import order); (d) `-hhost` e porta 5001, non `-host`/50001 come nel tutorial.
+
+---
+
+# Annullamento H2 (2026-11-28, dopo S3, commit S3 = `e1373d8f`)
+
+**Motivo:** H2 e' smentita dalla misura in due sessioni indipendenti (S2 a warm-up fisso: +37-50% su B2; S3 con AMBER:
++39-46% rispetto a S1). Lasciare nel codice una modifica peggiorativa non ha senso: si torna alla versione originale.
+
+**Come:** `git checkout b59fbc55 -- src/main/java/org/apache/commons/imaging/palette/PaletteFactory.java`
+(file messo in stage dal checkout). Il file e' identico byte per byte a quello di S1:
+`sha256 a3e0f3ab60b5f9fb2821297f343b0ef5a8c50d23ef54561d20e38f42dad01346` sia nel working tree sia in `b59fbc55`;
+`git diff b59fbc55 -- .../PaletteFactory.java` vuoto.
+
+**Conseguenza sui numeri:** B2 non va rieseguito. `hasTransparency`/`isGrayscale` dipendono solo da `PaletteFactory`
+(e da `BufferedImage` del JDK), quindi per il codice finale valgono i numeri B2 di S1 (122-123 us a 256, 1904-1944 us
+a 1024). Effetto su B1/B4 (vedi "Scomposizione del guadagno su B1" in S2):
+- B1 RGB, B4 (sorgente RGB senza alpha, `isGrayscale` esce al 1o pixel), B3: H2 non entra, i numeri S2/S3 valgono
+  per il codice finale;
+- B1 ARGB_OPAQUE / GRAY_CONTENT: la scansione completa c'e', H2 costava +0.78 / +0.95 ms a 1024 (stima da B2). Per il
+  codice finale il guadagno atteso e' quindi ~0.8-1 ms piu' grande di quello misurato in S2 (stima, non rimisurato).
+
+**Verifica:** copia isolata, `mvn -o -q test -Dtest='PaletteFactory*Test,*Palette*Test,PngWrite*Test'` -> 32 test,
+0 fallimenti.
+
+**Stato delle versioni aggiornato:**
+
+| Versione | Codice | Sessioni |
+|---|---|---|
+| S1 / originale | `b59fbc55` | S1 |
+| S2 / H1+H2+H3 | `d0b82c97` (= `e1373d8f` lato `src/main`) | S2 (fisso), S3 (AMBER) |
+| finale / H1+H3 | dopo `e1373d8f` + revert di `PaletteFactory` | B2 = S1; B1 RGB, B3, B4 = S2/S3; B1 ARGB/GRAY = S2 meno ~1 ms (stima) |
+
+Nel report: "H2: ipotesi smentita dalla misura, modifica annullata".
+
+---
+
+# JU2JMH (conversione test -> benchmark)
+
+Domanda: un benchmark generato in automatico dai test esistenti avrebbe visto le stesse cose dei benchmark scritti a
+mano (B1-B3)? In particolare: rileva il guadagno H1+H3 e la regressione H2?
+
+## Setup dello strumento
+
+- Repo: https://github.com/alniniclas/junit-to-jmh, commit `7c232dadb7dde0cdd31087e75696c0d12da13643`, clonato nello
+  scratchpad (fuori dal workspace).
+- Usa Gradle 7.4.2 con toolchain Java 17, che non girano sul JDK 27 (l'unico installato): scaricato Temurin
+  17.0.21.1 in `~/.cache/ju2jmh-jdk17` solo per lo strumento (`JAVA_HOME` solo per i comandi Gradle).
+  `./gradlew :converter:run --args="-h"` -> OK.
+- Input: test compilati da una copia isolata (`mvn -o -q test-compile`), classpath `target/test-classes:target/classes`.
+
+## Problemi incontrati e scelte
+
+| Problema | Soluzione |
+|---|---|
+| Con `src/test/java` come source path il converter va in errore (`ClassNotFoundException ... package-info` in `examples/tiff`): carica tutte le compilation unit, anche quelle non richieste | source path ridotto: cartella con solo i 3 file di test (stessi package) |
+| Ogni esecuzione riscrive nell'output **tutte** le classi del source path, ma solo quella richiesta ha il benchmark | una cartella di output per classe |
+| Le output dir devono esistere; i path relativi sono risolti rispetto al modulo Gradle | `mkdir` + path assoluti |
+| **Modalita' di default (nested) e `--tailored-benchmark`**: per `PngWritePredictorTest` e `PngCrcTest` non generano nessun metodo `@Benchmark` (nessun errore, "PARTIALLY converting"). Sono test JUnit 5 con classe/metodi package-private; il converter considera solo test `public` (stile JUnit 4). `PaletteFactoryTest` (public) invece viene convertito | **`--ju-runner-benchmark`**: unica modalita' che converte tutti e tre senza modificare i test |
+| La modalita' nested genera una copia del test (stesso FQCN) con classe annidata `_Benchmark` che estende `se.chalmers.ju2jmh.api.JU2JmhBenchmark` (dipende da JUnit 4, assente nel progetto): andrebbe in un source set separato | la modalita' ju-runner genera classi separate `<Test>_JU5Benchmark` che si mettono in `src/test/java` accanto ai test, senza conflitti |
+| In modalita' ju-runner `-m` e' ignorato: `PaletteFactoryTest` produce 7 benchmark (tutti i test della classe) | tenuti solo `testHasTransparency` e `testIsGrayscale` |
+
+**Cosa misurano i benchmark ju-runner:** ogni invocazione costruisce una `LauncherDiscoveryRequest` per il metodo e la
+esegue con il `Launcher` della JUnit Platform: discovery del test, istanza della classe, esecuzione **con le assert**,
+eventi ai listener. Quindi misurano "il test cosi' come lo esegue JUnit", con un overhead fisso del launcher.
+Il launcher **non propaga i fallimenti**: un test rotto verrebbe misurato senza errori. Mitigazione: i test sono
+verdi su entrambe le versioni del codice (suite completa sul codice finale; S1/S2 gia' verificati nelle rispettive
+sessioni).
+
+## File aggiunti al progetto
+
+- `src/test/java/org/apache/commons/imaging/formats/png/PngWritePredictorTest_JU5Benchmark.java` -> B1
+  (`testWriteWithPredictor`: 2 immagini 256x256 RGB e ARGB, ramo predictor = H1 + H3, piu' `ImageIO.read` e assert)
+- `src/test/java/org/apache/commons/imaging/palette/PaletteFactoryTest_JU5Benchmark.java` -> B2
+  (`testHasTransparency`, `testIsGrayscale`: immagini 10x10 -> H2)
+- `src/test/java/org/apache/commons/imaging/formats/png/PngCrcTest_JU5Benchmark.java` -> B3
+  (`testCrc`: `new PngCrc()` + CRC di 4 byte -> tabella per istanza vs statica)
+- `pom.xml`: dipendenza `org.junit.platform:junit-platform-launcher` scope test (versione dal junit-bom di
+  commons-parent, 1.14.4).
+
+Modifiche al codice generato (script `S5/adapt.py`, file grezzi in `S5/generated/`): header di licenza (RAT), ordine
+degli import (Checkstyle), `final` sulla variabile locale, javadoc, e la **stessa configurazione fissa** dei benchmark
+scritti a mano (AverageTime, 5 x 1 s warm-up, 5 x 1 s misura, 3 fork, us/op) come suggerito dal tutorial ("adjust
+warm-up and measurement parameters"). Il corpo generato (launcher + `runBenchmark`) e' invariato.
+I nomi `*_JU5Benchmark` non finiscono con `Test`: surefire non li esegue come test.
+
+**Verifica** (copia isolata): `mvn -o verify` -> 1679 test, 0 fallimenti, 7 skipped, BUILD SUCCESS (RAT incluso);
+`apache-rat:check pmd:check spotbugs:check` -> OK; `checkstyle:check` -> solo le 4 violazioni preesistenti dei test
+del Lab 4, nessuna nei file nuovi.
+
+## Comandi JU2JMH
+
+```bash
+git clone https://github.com/alniniclas/junit-to-jmh.git   # commit 7c232dad
+export JAVA_HOME=~/.cache/ju2jmh-jdk17/jdk-17.0.21.1+2       # solo per Gradle
+# SRC_MIN = cartella con i soli 3 test; CP = target/test-classes:target/classes della copia isolata
+./gradlew :converter:run --args="$SRC_MIN $CP $OUT_PngWritePredictorTest \
+    org.apache.commons.imaging.formats.png.PngWritePredictorTest -m testWriteWithPredictor --ju-runner-benchmark"
+./gradlew :converter:run --args="$SRC_MIN $CP $OUT_PaletteFactoryTest \
+    org.apache.commons.imaging.palette.PaletteFactoryTest -m testIsGrayscale,testHasTransparency --ju-runner-benchmark"
+./gradlew :converter:run --args="$SRC_MIN $CP $OUT_PngCrcTest \
+    org.apache.commons.imaging.formats.png.PngCrcTest -m testCrc --ju-runner-benchmark"
+python3 adapt.py <generato> <destinazione> <metodi da tenere> <classe di test> <license-header.txt>
+```
+
+## Comandi S5
+
+Due copie isolate con test e benchmark del working tree attuale; cambiano solo i 3 file `src/main` toccati dai fix,
+presi con `git show <commit>:<file>` (S1 = `b59fbc55`, S2 = `d0b82c97`; hash dei file in `S5/code-S*.sha256`).
+Profilo `benchmark` standard (JMH 1.37, nessun AMBER), stesse condizioni di S1-S3. Script: `S5/run-s5.sh` (log/JSON rinominati in `S5/S1-code.*`, `S5/S2-code.*`).
+
+```bash
+mvn -Pbenchmark clean test -Dbenchmark=_JU5Benchmark      # in ciascuna copia -> target/jmh-result._JU5Benchmark.json
+```
+
+# S5 JU2JMH (2026-11-28, 13:54-13:59)
+
+Condizioni: batteria (74% -> 70%), `powersave`, JDK 27.0.1.1, JMH 1.37, copie isolate, config fissa come S1/S2.
+Durata: 2 min 03 s per versione. I file `src/main` usati corrispondono ai commit (sha256 in `S5/code-S1.sha256`,
+`S5/code-S2.sha256`; `PaletteFactory` di S1 = a3e0f3ab..., lo stesso del codice finale).
+
+File: [S5/S1-code.json](S5/S1-code.json), [S5/S2-code.json](S5/S2-code.json), [S5/S1-code.log](S5/S1-code.log),
+[S5/S2-code.log](S5/S2-code.log), [S5/run-info.txt](S5/run-info.txt).
+
+| Benchmark JU2JMH | corrisponde a | codice S1 (us/op) | codice S2 (us/op) | delta | benchmark a mano (S1 -> S2) |
+|---|---|---|---|---|---|
+| `PngWritePredictorTest.testWriteWithPredictor` | B1 (H1 + H3) | 12064.4 ± 98.7 | 11016.6 ± 163.1 | **-8.7%** (CI separati) | B1 da -7.6% a -9.5% |
+| `PaletteFactoryTest.testHasTransparency` | B2 (H2) | 419.2 ± 109.9 | 440.5 ± 128.5 | +5.1% (non significativo) | B2 +37% / +40% |
+| `PaletteFactoryTest.testIsGrayscale` | B2 (H2) | 435.2 ± 122.5 | 435.2 ± 122.3 | 0.0% | B2 +41% / +50% |
+| `PngCrcTest.testCrc` | B3 (tabella CRC) | 365.7 ± 105.3 | 346.3 ± 104.3 | -5.3% (non significativo) | B3 1 KiB -34% |
+
+## Analisi S5
+
+**1. Il test "grande" vede il miglioramento.** `testWriteWithPredictor` (~12 ms, 2 immagini 256x256 sul ramo
+predictor) mostra -8.7% con intervalli ben separati: stesso ordine di B1 (-7.6% / -9.5%). Qui il costo del launcher
+(~0.3 ms, vedi punto 2) e' ~3% del totale e le assert / `ImageIO.read` sono costanti tra S1 e S2, quindi il delta
+del codice resta visibile. Conferma indipendente di H1 + H3 su un caso d'uso diverso (predictor, RGB + ARGB).
+
+**2. I test "piccoli" misurano il launcher, non il codice.** `testCrc` (un `new PngCrc()` e due CRC di 4 byte, ~1 us
+di lavoro reale) costa ~350 us per invocazione: e' praticamente il costo fisso di discovery + esecuzione della JUnit
+Platform. `testHasTransparency`/`testIsGrayscale` (immagini 10x10, 100 pixel) ~420-440 us, cioe' launcher + poche
+decine di us. Differenze reali di qualche us (tabella CRC per istanza, H2 su 100 pixel) sono sepolte nel rumore
+(errore +-25-30%). **La regressione H2 non e' rilevata**, e nemmeno il guadagno della tabella statica: e' esattamente
+il criterio del tutorial (test > 1 ms) visto dal lato opposto. B2 e B3 la rilevano perche' parametrizzano la
+dimensione dell'input (256 / 1024 px, 1 KiB - 1 MiB) e chiamano il metodo direttamente.
+
+**3. Niente stato stazionario con il warm-up fisso.** Nei benchmark piccoli le 5 iterazioni di misura scendono in modo
+monotono in ogni fork (es. `testCrc`: 522 -> 409 -> 367 -> 287 -> 282 us), quindi dopo 5 s di warm-up il percorso del
+launcher non e' ancora a regime: l'errore ampio e' soprattutto trend, non rumore. `testWriteWithPredictor` invece e'
+stabile (variazione < 2% nel fork). Contrasto con S3: per i benchmark scritti a mano AMBER ha confermato che 5 x 1 s
+bastavano; per questi il warm-up fisso e' chiaramente insufficiente (non rieseguito con AMBER: fuori dal piano).
+
+**4. Lezioni per il report.** La conversione automatica e' utile per avere benchmark "gratis" dai test esistenti, ma:
+- con JUnit 5 package-private serve la modalita' ju-runner, che misura anche il launcher (overhead fisso ~0.3 ms);
+- funziona solo per test che fanno abbastanza lavoro (> 1 ms) su input realistici: dei tre test, solo quello sul
+  writer PNG ha dato un risultato utile;
+- un benchmark generato non sostituisce quelli scritti a mano per la diagnosi: non avrebbe trovato la regressione H2.
+
+**Stato S5:** dati consistenti e confrontabili con S1/S2 (stessa config, condizioni, codice verificato con hash).

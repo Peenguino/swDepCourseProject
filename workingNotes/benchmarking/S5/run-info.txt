@@ -1,0 +1,5 @@
+openjdk version "27.0.1.1" 2026-11-17
+2026-11-28T13:54:43+01:00 S1 (src/main da b59fbc55) start power_online=0 battery=74% governor=powersave
+S1 exit=0 2026-11-28T13:57:06+01:00 power_online=0 battery=72% governor=powersave
+2026-11-28T13:57:06+01:00 S2 (src/main da d0b82c97) start power_online=0 battery=72% governor=powersave
+S2 exit=0 2026-11-28T13:59:24+01:00 power_online=0 battery=70% governor=powersave
