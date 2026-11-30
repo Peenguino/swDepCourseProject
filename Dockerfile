@@ -1,7 +1,7 @@
 # --- Multistage build on library and backend
 
 # - First stage: Building library and backend
-FROM maven:3.9.11-eclipse-temurin-21 AS build
+FROM --platform=$BUILDPLATFORM maven:3.9.11-eclipse-temurin-21 AS build
 WORKDIR /build
 
 COPY pom.xml .
