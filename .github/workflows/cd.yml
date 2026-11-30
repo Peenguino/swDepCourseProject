@@ -11,6 +11,7 @@ jobs:
   build-docker:
     name: Build and push Docker image
     runs-on: ubuntu-latest
+    environment: DOCKER
     if: >
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
