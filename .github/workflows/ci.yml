@@ -36,3 +36,49 @@ jobs:
           target/site/jacoco/
           backend/target/site/jacoco/
         retention-days: 30
+
+  security:
+    needs: test
+    runs-on: ubuntu-latest
+    name: Security Checks
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java
+          queries: security-and-quality
+
+      - name: Build project
+        run: |
+          mvn -B clean install -DskipTests
+          mvn -B -f backend/pom.xml clean compile
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java"
+
+      - name: Check for Dependabot alerts
+        if: github.event_name == 'push'
+        run: |
+          ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open" --jq 'length')
+          if [ "$ALERTS" -gt 0 ]; then
+            echo "Found $ALERTS open Dependabot alerts!"
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_TOKEN }}
