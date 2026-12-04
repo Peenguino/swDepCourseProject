@@ -19,7 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -89,7 +88,7 @@ class ImageControllerTest {
     @Test
     void testUploadSizeExceededIsMappedToPayloadTooLarge() {
         ResponseEntity<ApiExceptionHandler.ApiError> response =
-                new ApiExceptionHandler().handleUploadSize(new MaxUploadSizeExceededException(10));
+                new ApiExceptionHandler().handleUploadSize();
 
         assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, response.getStatusCode());
         assertEquals("Il file supera il limite di 10 MB", response.getBody().message());

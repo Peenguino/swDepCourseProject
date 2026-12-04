@@ -20,12 +20,12 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler({MethodArgumentNotValidException.class, ConstraintViolationException.class})
-    ResponseEntity<ApiError> handleValidation(Exception exception) {
+    ResponseEntity<ApiError> handleValidation() {
         return ResponseEntity.badRequest().body(new ApiError("Controlla i dati inseriti"));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    ResponseEntity<ApiError> handleUploadSize(MaxUploadSizeExceededException exception) {
+    ResponseEntity<ApiError> handleUploadSize() {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ApiError("Il file supera il limite di 10 MB"));
     }
 

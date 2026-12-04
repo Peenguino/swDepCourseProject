@@ -366,7 +366,7 @@ public class TiffReader extends BinaryFileParser {
                 return true;
             }
 
-            for (int i = 0; i < entryCount; i++) {
+            for (long i = 0; i < entryCount; i++) {
                 final int tag = BinaryFunctions.read2Bytes("Tag", is, "Not a Valid TIFF File", getByteOrder());
                 final int type = BinaryFunctions.read2Bytes("Type", is, "Not a Valid TIFF File", getByteOrder());
                 final long count;
@@ -415,7 +415,7 @@ public class TiffReader extends BinaryFileParser {
                     value = offsetBytes;
                 }
 
-                final TiffField field = new TiffField(tag, dirType, abstractFieldType, count, offset, value, getByteOrder(), i);
+                final TiffField field = new TiffField(tag, dirType, abstractFieldType, count, offset, value, getByteOrder(), (int) i);
 
                 fields.add(field);
 
