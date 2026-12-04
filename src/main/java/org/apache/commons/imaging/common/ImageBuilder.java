@@ -259,7 +259,7 @@ public final class ImageBuilder {
         final int rowOffset = Math.multiplyExact(y, width);
         // Throw ArithmeticException if the result overflows an int.
         final int index = Math.addExact(rowOffset, x);
-        if (index > data.length) {
+        if (index < 0 || index >= data.length) {
             throw new IllegalArgumentException("setRGB: Illegal array index.");
         }
         data[index] = argb;

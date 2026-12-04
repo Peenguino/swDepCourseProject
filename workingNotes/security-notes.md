@@ -82,6 +82,21 @@ TODO: conteggio esatto per severity (Error/Warning/Note) e verifica che gli aler
   linguaggi java-kotlin, javascript-typescript, python, actions), che non gira più. La nuova analisi
   advanced non li rileva più (correzione confermata) → configurazioni stale eliminate da Tool status.
 
+### Alert di qualità della libreria (125 aperti dopo le correzioni sopra)
+Conteggi: **3 Error, 23 Warning, 99 Note** (= 125). Regole principali:
+- Error: *Array index out of bounds* (3)
+- Warning: *Useless comparison test*, *Result of multiplication cast to wider type*
+- Note: *Confusing overloading of methods*, *Spurious Javadoc @param tags*, *Useless parameter*, *Chain of 'instanceof' tests*
+
+I 3 Error (parsing di input esterno, i più rilevanti):
+- #125 `ImageBuilder.setRgb` → **Corretto**: guardia `index > data.length` (off-by-one, nessun controllo su
+  indici negativi) → `index < 0 || index >= data.length`. Aggiunto test di regressione
+  `ImageBuilderTest.testSetRgbRejectsOutOfRangeIndex`. Build libreria: 1680 test, 0 falliti.
+- #126 `PackBits.java:121`, #127 `IptcParser.java:264` → **Dismiss – Won't fix**: lettura oltre la fine su
+  file troncati/malformati; in Java produce `ArrayIndexOutOfBoundsException` (nessuna corruzione di memoria),
+  impatto massimo = richiesta fallita con errore generico. Codice upstream.
+- Restanti 122 (Warning/Note) → **Dismiss – Won't fix** in blocco: codice upstream, findings di qualità.
+
 ## Metriche da raccogliere
 - Dependabot: numero alert per severità (sopra), data apertura → data dismiss (time to remediate).
 - Code scanning: numero alert per severità — TODO.

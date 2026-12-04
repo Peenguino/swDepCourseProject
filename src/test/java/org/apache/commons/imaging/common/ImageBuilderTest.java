@@ -18,6 +18,7 @@ package org.apache.commons.imaging.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -142,4 +143,16 @@ class ImageBuilderTest {
         }
     }
 
+    /**
+     * Test of out-of-range indices in setRgb (CodeQL java/index-out-of-bounds): the index equal to the
+     * array length and negative indices must be rejected with IllegalArgumentException.
+     */
+    @Test
+    void testSetRgbRejectsOutOfRangeIndex() {
+        final ImageBuilder imageBuilder = new ImageBuilder(100, 100, false);
+        assertThrows(IllegalArgumentException.class, () -> imageBuilder.setRgb(0, 100, 0xff000000));
+        assertThrows(IllegalArgumentException.class, () -> imageBuilder.setRgb(-1, 0, 0xff000000));
+        imageBuilder.setRgb(99, 99, 0xff000000);
+        assertEquals(0xff000000, imageBuilder.getRgb(99, 99));
+    }
 }
