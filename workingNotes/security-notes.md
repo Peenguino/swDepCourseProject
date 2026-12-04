@@ -70,6 +70,18 @@ Altro: CodeQL Action aggiornata da `@v3` a `@v4` (v3 deprecata a dicembre 2026) 
 Verifica: `mvn clean install jacoco:report` (libreria) e `mvn -f backend/pom.xml verify` (backend, 26 test) passano in locale.
 TODO: conteggio esatto per severity (Error/Warning/Note) e verifica che gli alert corretti si chiudano dopo il push.
 
+### Analisi dei workflow (`actions`) — aggiunta dopo
+- `codeql-analysis.yml`: `languages: java, actions` (category automatica per linguaggio). Primo run fallito per
+  `429 Too Many Requests` da Maven Central (rate limit sul runner), ok al re-run.
+- La nuova analisi ha trovato 5 alert **actions/unpinned-tag** (Medium, #134–#138) in `docker-build.yml`:
+  action Docker di terze parti referenziate con tag mutabili (`@v3`, `@v5`, `@v6`) → rischio supply chain
+  (il job ha le credenziali Docker Hub). **Corretti**: pin al commit SHA con commento versione
+  (setup-qemu v3.7.0, setup-buildx v3.12.0, login v3.7.0, metadata v5.10.0, build-push v6.19.2),
+  stesso codice di prima. Dependabot (`github-actions`) continua ad aggiornare gli SHA.
+- #1 e #2 (permissions) non si chiudevano: erano stati trovati dal **Default setup** iniziale (commit 837a2646,
+  linguaggi java-kotlin, javascript-typescript, python, actions), che non gira più. La nuova analisi
+  advanced non li rileva più (correzione confermata) → configurazioni stale eliminate da Tool status.
+
 ## Metriche da raccogliere
 - Dependabot: numero alert per severità (sopra), data apertura → data dismiss (time to remediate).
 - Code scanning: numero alert per severità — TODO.
