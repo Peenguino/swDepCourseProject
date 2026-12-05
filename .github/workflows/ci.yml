@@ -78,7 +78,9 @@ jobs:
       - name: Check for Dependabot alerts
         if: github.event_name == 'push'
         run: |
-          ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open" --jq 'length')
+          # Benchmark-only environment (pinned on purpose, never deployed): excluded from the gate
+          ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open&per_page=100" \
+            --jq '[.[] | select(.dependency.manifest_path | startswith("workingNotes/benchmarking/") | not)] | length')
           if [ "$ALERTS" -gt 0 ]; then
             echo "Found $ALERTS open Dependabot alerts!"
             exit 1

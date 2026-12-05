@@ -7,6 +7,7 @@
 - [Lab 3 - Writing Test Cases with JUnit and Mockito](./reports/testing.md)
 - [Lab 5 - Formal Verification with JML and OpenJML](./reports/verification.md)
 - [Lab 6 - Microbenchmarking with JMH](./reports/benchmarking.md)
+- [Lab 7 - Code Security Analysis Integrated in GitHub](./reports/security.md)
 
 ## Commons Imaging Gallery - Demo
 

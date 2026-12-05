@@ -29,7 +29,7 @@ Tutti gli alert trovati (aperti ~2026-12-03, appena attivato Dependabot) riguard
 | 10 | Moderate | torch | memory corruption in `unpack_sequence` |
 | 8 | Moderate | torch | memory consumption in `pad_packed_sequence` |
 
-TODO: completare #4, #7, #9, #11, #12 (non visibili nello screenshot) e i conteggi finali per severità.
+#4, #7, #9, #11, #12: Low (torch). Totale: 1 Critical, 3 High, 4 Moderate, 5 Low.
 
 ### Contesto
 - I benchmark del progetto sono **JMH** (Java, via Maven) su libreria e backend: non dipendono da questo file.
@@ -101,3 +101,10 @@ I 3 Error (parsing di input esterno, i più rilevanti):
 - Dependabot: numero alert per severità (sopra), data apertura → data dismiss (time to remediate).
 - Code scanning: numero alert per severità — TODO.
 - Secret scanning: numero alert — TODO.
+
+## Esclusione dell'ambiente benchmark dai check (2026-12-05)
+- Auto-triage rule di repository (Settings → Advanced Security → Dependabot rules): manifest path
+  `workingNotes/benchmarking/S3/requirements-cpu.txt` → Dismiss indefinitely (alert attuali e futuri).
+- CI (`ci.yml`): lo step Dependabot conta solo gli alert aperti con `manifest_path` fuori da `workingNotes/benchmarking/`.
+- `exclude-paths` in dependabot.yml scartato: vale solo per le version updates, non per gli alert.
+- Argomentazione nella sezione 3 di security.md (rischio accettato, mai in produzione, solo locale).
