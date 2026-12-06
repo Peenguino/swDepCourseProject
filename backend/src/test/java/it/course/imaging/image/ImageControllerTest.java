@@ -4,12 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +37,33 @@ class ImageControllerTest {
         mvc = MockMvcBuilders.standaloneSetup(new ImageController(service))
                 .setControllerAdvice(new ApiExceptionHandler())
                 .build();
+    }
+
+    // Lab 4 (mutation testing): list() e get() non erano coperti da nessun test (mutanti NO_COVERAGE su EMPTY/NULL_RETURNS)
+    @Test
+    void testListReturnsServiceResults() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(service.findAll()).thenReturn(List.of(
+                new ImageResponse(id, "Mare", "desc", "mare.png", "PNG", "image/png", 4, 3, 120L, null, null)));
+
+        mvc.perform(get("/api/images"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(id.toString()))
+                .andExpect(jsonPath("$[0].title").value("Mare"));
+    }
+
+    @Test
+    void testGetReturnsSingleImage() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(service.findById(id)).thenReturn(
+                new ImageResponse(id, "Faro", "", "faro.gif", "GIF", "image/gif", 10, 20, 512L, null, null));
+
+        mvc.perform(get("/api/images/{id}", id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id.toString()))
+                .andExpect(jsonPath("$.format").value("GIF"))
+                .andExpect(jsonPath("$.width").value(10));
     }
 
     @Test

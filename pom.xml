@@ -73,6 +73,9 @@
     <commons.jacoco.branchRatio>0.64</commons.jacoco.branchRatio>
     <commons.jacoco.lineRatio>0.77</commons.jacoco.lineRatio>
     <commons.jacoco.complexityRatio>0.60</commons.jacoco.complexityRatio>
+    <!-- PITest quality gates (sovrascrivibili da riga di comando, es. -Dpitest.mutationThreshold=0 per la baseline) -->
+    <pitest.mutationThreshold>80</pitest.mutationThreshold>
+    <pitest.coverageThreshold>80</pitest.coverageThreshold>
   </properties>
   <scm>
     <connection>scm:git:https://gitbox.apache.org/repos/asf/commons-imaging.git</connection>
@@ -219,6 +222,65 @@
           </execution>
 
         </executions>
+      </plugin>
+
+      <!-- PITest: mutation testing (non legato al lifecycle, si lancia con
+           mvn org.pitest:pitest-maven:mutationCoverage).
+           Ambito ristretto a 4 package algoritmici (bit/aritmetica/limiti) e
+           set di operatori mirato: vedi reports/mutation.md -->
+      <plugin>
+        <groupId>org.pitest</groupId>
+        <artifactId>pitest-maven</artifactId>
+        <version>1.30.2</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.pitest</groupId>
+            <artifactId>pitest-junit5-plugin</artifactId>
+            <version>1.2.3</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <targetClasses>
+            <param>org.apache.commons.imaging.common.*</param>
+            <param>org.apache.commons.imaging.mylzw.*</param>
+            <param>org.apache.commons.imaging.color.*</param>
+            <param>org.apache.commons.imaging.palette.*</param>
+          </targetClasses>
+          <targetTests>
+            <param>org.apache.commons.imaging.*</param>
+          </targetTests>
+          <excludedTestClasses>
+            <param>*Benchmark*</param>
+            <param>org.apache.commons.imaging.palette.PrintShallowSizes</param>
+          </excludedTestClasses>
+          <mutators>
+            <mutator>CONDITIONALS_BOUNDARY</mutator>
+            <mutator>NEGATE_CONDITIONALS</mutator>
+            <mutator>MATH</mutator>
+            <mutator>INCREMENTS</mutator>
+            <mutator>PRIMITIVE_RETURNS</mutator>
+          </mutators>
+          <mutationThreshold>${pitest.mutationThreshold}</mutationThreshold>
+          <coverageThreshold>${pitest.coverageThreshold}</coverageThreshold>
+          <timeoutConstant>5000</timeoutConstant>
+          <timeoutFactor>1.5</timeoutFactor>
+          <!-- metodi di debug che stampano su stdout: nessun comportamento osservabile da asserire -->
+          <excludedMethods>
+            <param>dump*</param>
+            <param>toString</param>
+          </excludedMethods>
+          <threads>8</threads>
+          <!-- alcune immagini di test saturano l'heap di default del minion (MEMORY_ERROR) -->
+          <jvmArgs>
+            <value>-Xmx1g</value>
+          </jvmArgs>
+          <timestampedReports>false</timestampedReports>
+          <verbose>false</verbose>
+          <outputFormats>
+            <outputFormat>HTML</outputFormat>
+            <outputFormat>XML</outputFormat>
+          </outputFormats>
+        </configuration>
       </plugin>
 
       <!-- JMH: registra esplicitamente l'annotation processor (da JDK 23 la

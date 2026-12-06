@@ -111,7 +111,7 @@ public final class ColorConversions {
         // atan2(y, x) returns atan(y/x)
         final double atanba = Math.atan2(b, a); // Quadrant by signs
 
-        final double h = atanba > 0 //
+        final double h = atanba >= 0 // h in [0, 360): b = 0, a > 0 deve dare 0, non 360
                 ? Math.toDegrees(atanba) //
                 : Math.toDegrees(atanba) + 360;
 

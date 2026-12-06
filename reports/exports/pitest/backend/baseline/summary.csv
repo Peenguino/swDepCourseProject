@@ -1,0 +1,13 @@
+level,name,total,killed,survived,no_coverage,timed_out,memory_error,run_error,mutation_score_pct
+package,it.course.imaging.image,45,43,0,2,0,0,0,95.6
+mutator,ConditionalsBoundaryMutator,2,2,0,0,0,0,0,100.0
+mutator,EmptyObjectReturnValsMutator,8,7,0,1,0,0,0,87.5
+mutator,NegateConditionalsMutator,10,10,0,0,0,0,0,100.0
+mutator,NullReturnValsMutator,19,18,0,1,0,0,0,94.7
+mutator,VoidMethodCallMutator,6,6,0,0,0,0,0,100.0
+class,it.course.imaging.image.ApiExceptionHandler,4,4,0,0,0,0,0,100.0
+class,it.course.imaging.image.ImageAsset,9,9,0,0,0,0,0,100.0
+class,it.course.imaging.image.ImageController,8,6,0,2,0,0,0,75.0
+class,it.course.imaging.image.ImageResponse,1,1,0,0,0,0,0,100.0
+class,it.course.imaging.image.ImageService,23,23,0,0,0,0,0,100.0
+total,ALL,45,43,0,2,0,0,0,95.6

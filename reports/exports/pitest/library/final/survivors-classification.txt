@@ -1,0 +1,8 @@
+  97 (35.3%)  CONDITIONALS_BOUNDARY (in gran parte equivalenti: funzioni continue al limite, clamp)   es. ColorConversions.convertCmyToCmyk:385 changed conditional boundary
+  87 (31.6%)  gap reale / da analizzare   es. ColorConversions.convertCieLabToDin99bLab:151 negated conditional
+  32 (11.6%)  EQUIV shift di 0 (x << 0 / x >> 0)   es. ColorConversions.convertRgbToCmy:689 Replaced Shift Right with Shift Left
+  21 ( 7.6%)  EQUIV hashCode: + -> - (contratto rispettato)   es. ColorCmyk.hashCode:187 Replaced integer addition with subtraction
+  17 ( 6.2%)  EQUIV offset + 0   es. ByteConversions.toBytes:43 Replaced integer addition with subtraction
+  16 ( 5.8%)  no coverage   es. ColorConversions.convertRgbToHsl:774 Replaced double subtraction with addition
+   5 ( 1.8%)  EQUIV * / per costante 1.0 (kE, kCH)   es. ColorConversions.convertCieLabToDin99oLab:192 Replaced double division with multiplication
+ 275 totale

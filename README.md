@@ -5,6 +5,9 @@
 - [Lab 1 - Continuous Integration & Continuous Delivery](./reports/CICD.md)
 - [Lab 2 - Containerization](./reports/Docker.md)
 - [Lab 3 - Writing Test Cases with JUnit and Mockito](./reports/testing.md)
+- Lab 4 - Code Coverage and Mutation Testing with JaCoCo and PiTest
+    - [Report 1 - Code Coverage (JaCoCo)]()
+    - [Report 2 - Mutation Testing (PiTest)](./reports/mutation.md)
 - [Lab 5 - Formal Verification with JML and OpenJML](./reports/verification.md)
 - [Lab 6 - Microbenchmarking with JMH](./reports/benchmarking.md)
 - [Lab 7 - Code Security Analysis Integrated in GitHub](./reports/security.md)
