@@ -76,6 +76,8 @@
     <!-- PITest quality gates (sovrascrivibili da riga di comando, es. -Dpitest.mutationThreshold=0 per la baseline) -->
     <pitest.mutationThreshold>80</pitest.mutationThreshold>
     <pitest.coverageThreshold>80</pitest.coverageThreshold>
+    <!-- thread PITest: 8 in locale, 4 sui runner GitHub (-Dpitest.threads=4) -->
+    <pitest.threads>8</pitest.threads>
   </properties>
   <scm>
     <connection>scm:git:https://gitbox.apache.org/repos/asf/commons-imaging.git</connection>
@@ -269,7 +271,7 @@
             <param>dump*</param>
             <param>toString</param>
           </excludedMethods>
-          <threads>8</threads>
+          <threads>${pitest.threads}</threads>
           <!-- alcune immagini di test saturano l'heap di default del minion (MEMORY_ERROR) -->
           <jvmArgs>
             <value>-Xmx1g</value>

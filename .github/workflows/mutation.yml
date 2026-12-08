@@ -1,0 +1,46 @@
+name: Mutation Testing
+
+# The library run takes ~15-20 min on a GitHub runner: kept out of the per-push CI
+# to save Actions quota (Lab 4 guide, Step 4.2 note). Manual trigger only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pitest:
+    name: PITest with quality gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v5
+
+    - name: Setup JDK
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: 21
+        cache: maven
+
+    # Gates (mutationThreshold / coverageThreshold = 80) are active: the job fails below them
+    - name: PITest on Commons Imaging Library
+      run: |
+        mvn -B install -DskipTests
+        mvn -B test-compile org.pitest:pitest-maven:mutationCoverage -Dpitest.threads=4
+
+    - name: PITest on Backend Service
+      if: success() || failure()
+      run: mvn -B -f backend/pom.xml test-compile org.pitest:pitest-maven:mutationCoverage
+
+    - name: Upload PITest reports
+      uses: actions/upload-artifact@v4
+      if: success() || failure()
+      with:
+        name: pit-reports
+        path: |
+          target/pit-reports/
+          backend/target/pit-reports/
+        retention-days: 30

@@ -1,0 +1,23 @@
+# Codecov is used for visualization and history only:
+# the blocking quality gates are JaCoCo's jacoco:check (pom.xml, backend/pom.xml).
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+flags:
+  library:
+    paths:
+      - src/main/java/
+    carryforward: true
+  backend:
+    paths:
+      - backend/src/main/java/
+    carryforward: true
+
+comment:
+  layout: "condensed_header, diff, flags"

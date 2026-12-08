@@ -1,11 +1,16 @@
 # Lab4 - Mutation Testing with PITest
 
+![Mutation library](https://img.shields.io/badge/PITest%20mutation%20(library)-88%25-brightgreen)
+![Mutation backend](https://img.shields.io/badge/PITest%20mutation%20(backend)-100%25-brightgreen)
+
+Static badges: **local** final run.
+
 Mutation testing was run with **PITest 1.30.2** (`pitest-junit5-plugin` 1.2.3) on **both projects**, to measure whether the tests written for the JaCoCo gates actually **check** the behaviour they execute.
 
 ## Configuration
 
-The plugin is **not bound** to the Maven lifecycle and runs **locally only** (`mvn org.pitest:pitest-maven:mutationCoverage`).
-- A library run takes ~15 min, too costly for the GitHub Actions quota.
+The plugin is **not bound** to the Maven lifecycle (`mvn org.pitest:pitest-maven:mutationCoverage`).
+- A library run takes ~15 min, too costly for every push: in CI it runs only in [`mutation.yml`](../.github/workflows/mutation.yml), **manual trigger** with gates active.
 
 | | Library | Backend |
 |---|---|---|
