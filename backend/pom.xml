@@ -7,7 +7,8 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.7</version>
+    <!-- Lab 8: 3.5.7 -> 3.5.16 (latest 3.5.x patch) to pull in patched Tomcat/Spring managed versions flagged by Snyk -->
+    <version>3.5.16</version>
     <relativePath/>
   </parent>
 
@@ -21,6 +22,9 @@
     <!-- PITest quality gates (override: -Dpitest.mutationThreshold=0 per la baseline) -->
     <pitest.mutationThreshold>80</pitest.mutationThreshold>
     <pitest.coverageThreshold>80</pitest.coverageThreshold>
+    <!-- Lab 8: the Spring Boot BOM manages commons-lang3 and downgraded the library's 3.22.0 to a
+         vulnerable version (SNYK-JAVA-ORGAPACHECOMMONS-10734078, fixed in 3.18.0): align with the library -->
+    <commons-lang3.version>3.22.0</commons-lang3.version>
   </properties>
 
   <dependencies>

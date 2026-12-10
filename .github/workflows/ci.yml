@@ -148,9 +148,18 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
       - name: Snyk vulnerability scan
-        run: snyk test --all-projects --exclude=workingNotes --severity-threshold=high
+        run: snyk test --all-projects --exclude=workingNotes --severity-threshold=high --json-file-output=snyk-results.json
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      # Uploaded even when the scan fails on vulnerabilities, so results can be tracked across runs
+      - name: Upload Snyk results
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && hashFiles('snyk-results.json') != '' }}
+        with:
+          name: snyk-results
+          path: snyk-results.json
+          retention-days: 30
 
       - name: Check for Dependabot alerts
         if: ${{ !cancelled() && github.event_name == 'push' }}
