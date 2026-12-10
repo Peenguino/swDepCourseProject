@@ -99,6 +99,18 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # ggshield scans the whole pushed commit range
+
+      # Lab snippet path GitGuardian/ggshield/action does not exist: the action lives under actions/secret
+      - name: GitGuardian secret scanning
+        uses: GitGuardian/ggshield/actions/secret@d539312d6f41c2486d832e300bda1a2e076e15e7 # v1.57.0
+        env:
+          # ggshield scans GITHUB_PUSH_BASE_SHA..GITHUB_SHA on push (PRs use GITHUB_BASE_REF, set by GitHub)
+          GITHUB_PUSH_BASE_SHA: ${{ github.event.before }}
+          GITHUB_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITGUARDIAN_API_KEY: ${{ secrets.GITGUARDIAN_API_KEY }}
 
       - name: Setup JDK
         uses: actions/setup-java@v4
@@ -123,8 +135,25 @@ jobs:
         with:
           category: "/language:java"
 
-      - name: Check for Dependabot alerts
+      # Snyk CLI runs on the host (not snyk/actions/maven, which runs in a container with an empty ~/.m2):
+      # the backend depends on the commons-imaging SNAPSHOT that "Build project" just installed locally.
+      # workingNotes/ is the pinned benchmark env, excluded as in the Dependabot gate.
+      - name: Setup Snyk CLI
+        uses: snyk/actions/setup@9adf32b1121593767fc3c057af55b55db032dc04 # v1.0.0
+
+      - name: Snyk monitor (snapshot to Snyk dashboard)
         if: github.event_name == 'push'
+        run: snyk monitor --all-projects --exclude=workingNotes
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Snyk vulnerability scan
+        run: snyk test --all-projects --exclude=workingNotes --severity-threshold=high
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
+      - name: Check for Dependabot alerts
+        if: ${{ !cancelled() && github.event_name == 'push' }}
         run: |
           # Benchmark-only environment (pinned on purpose, never deployed): excluded from the gate
           ALERTS=$(gh api "repos/${{ github.repository }}/dependabot/alerts?state=open&per_page=100" \
@@ -135,3 +164,49 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.DEPENDABOT_TOKEN }}
+  quality:
+    needs: test
+    runs-on: ubuntu-latest
+    name: Code Quality (SonarQube Cloud)
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # full history for SCM blame / new-code detection
+
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      # Sonar Java analysis needs compiled main and test classes
+      - name: Compile library and backend
+        run: |
+          mvn -B clean install -DskipTests
+          mvn -B -f backend/pom.xml clean test-compile
+
+      # Coverage comes from the test job: no need to run the test suite twice
+      - name: Download JaCoCo reports
+        uses: actions/download-artifact@v4
+        with:
+          name: jacoco-reports
+
+      - name: SonarQube Cloud scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.projectKey=Peenguino_swDepCourseProject
+            -Dsonar.organization=peenguino
+            -Dsonar.sources=src/main/java,backend/src/main/java,frontend,Dockerfile
+            -Dsonar.tests=src/test/java,backend/src/test/java
+            -Dsonar.java.binaries=target/classes,backend/target/classes
+            -Dsonar.java.test.binaries=target/test-classes,backend/target/test-classes
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml,backend/target/site/jacoco/jacoco.xml
