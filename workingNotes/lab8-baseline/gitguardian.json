@@ -1,0 +1,28 @@
+{
+  "dashboard": "https://dashboard.gitguardian.com",
+  "ci_scan": {
+    "run_id": 48532872527,
+    "scope": "commit range of the push (1 commit)",
+    "secrets_found": 0,
+    "result": "passed"
+  },
+  "historical_scan": {
+    "scope": "full repository history",
+    "incidents_total": 1,
+    "by_severity": { "high": 1 },
+    "incidents": [
+      {
+        "id": 42972324,
+        "detector": "Username Password",
+        "severity": "high",
+        "validity": "no checker",
+        "file": "docker-compose.yml",
+        "lines": "23-24",
+        "commit": "958580e",
+        "tags": ["from historical scan", "publicly exposed", "default branch"],
+        "status": "triggered",
+        "assessment": "false positive: '?Imposta' is the error message of the ${POSTGRES_PASSWORD:?msg} interpolation; the real password lives in the git-ignored .env"
+      }
+    ]
+  }
+}

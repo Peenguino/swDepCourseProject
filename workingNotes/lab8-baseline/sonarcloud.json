@@ -1,0 +1,51 @@
+{
+  "dashboard": "https://sonarcloud.io/summary/overall?id=Peenguino_swDepCourseProject",
+  "analysis": {
+    "date": "2026-12-10T11:14:36+0000",
+    "commit": "3a4fe130"
+  },
+  "quality_gate": {
+    "status": "OK",
+    "scope": "new code",
+    "conditions": {
+      "new_reliability_rating": "OK",
+      "new_security_rating": "OK",
+      "new_maintainability_rating": "OK",
+      "new_security_hotspots_reviewed": "OK"
+    }
+  },
+  "ratings": {
+    "reliability": "E",
+    "security": "A",
+    "maintainability": "A",
+    "security_review": "A"
+  },
+  "metrics": {
+    "ncloc": 31500,
+    "coverage_pct": 90.7,
+    "duplicated_lines_pct": 2.4,
+    "technical_debt_min": 50
+  },
+  "issues": {
+    "total": 72,
+    "by_type": {
+      "bug": 66,
+      "vulnerability": 0,
+      "code_smell": 6,
+      "security_hotspot": 0
+    },
+    "by_severity": {
+      "CRITICAL": 50,
+      "MAJOR": 15,
+      "BLOCKER": 7
+    },
+    "top_rules": {
+      "java:S2390": 49,
+      "java:S9354": 11,
+      "java:S1845": 4,
+      "javabugs:S2259": 2,
+      "java:S9130": 1,
+      "javascript:S9383": 1
+    }
+  }
+}

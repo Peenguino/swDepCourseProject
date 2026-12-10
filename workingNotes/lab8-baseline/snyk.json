@@ -1,0 +1,41 @@
+{
+  "dashboard": "https://app.snyk.io",
+  "ci_scan": {
+    "run_id": 48532872527,
+    "run_attempt": 2,
+    "command": "snyk test --all-projects --exclude=workingNotes --severity-threshold=high",
+    "result": "failed",
+    "exit_code": 1,
+    "reason": "vulnerabilities at or above the high severity threshold",
+    "monitor_step": "success (snapshot uploaded to Snyk dashboard)"
+  },
+  "attempt_1": {
+    "result": "error",
+    "exit_code": 2,
+    "error": "SNYK-0005 Authentication error (401 Unauthorized)",
+    "root_cause": "repository secret created as SYNK_TOKEN (typo); workflow reads SNYK_TOKEN",
+    "fix": "secret recreated as SNYK_TOKEN, job re-run"
+  },
+  "threshold": "high",
+  "projects_tested": 2,
+  "summary": {
+    "total_open": 76,
+    "by_severity": { "critical": 22, "high": 54, "medium": "not reported (below threshold)", "low": "not reported (below threshold)" },
+    "ignored": 0
+  },
+  "by_project": {
+    "pom.xml (org.apache.commons:commons-imaging library)": { "critical": 0, "high": 0 },
+    "backend/pom.xml (it.course:imaging-backend)": { "critical": 22, "high": 54 }
+  },
+  "notable_findings": [
+    {
+      "id": "SNYK-JAVA-ORGAPACHECOMMONS-10734078",
+      "title": "Uncontrolled Recursion",
+      "severity": "high",
+      "package": "org.apache.commons:commons-lang3@3.17.0",
+      "path": "imaging-backend > commons-imaging@1.0.0-alpha7-SNAPSHOT > commons-lang3@3.17.0",
+      "fixed_in": "3.18.0",
+      "root_cause": "the library declares commons-lang3 3.22.0, but spring-boot-starter-parent 3.5.7 manages commons-lang3.version=3.17.0 and its dependencyManagement downgrades the transitive dependency in the backend"
+    }
+  ]
+}

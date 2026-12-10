@@ -1,0 +1,51 @@
+{
+  "run_id": 48532872527,
+  "url": "https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527",
+  "commit": "3a4fe130",
+  "date": "2026-12-10T11:32:36Z",
+  "conclusion": "failure",
+  "jobs": {
+    "Security Checks": {
+      "conclusion": "failure",
+      "url": "https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527/job/149116921315",
+      "steps": {
+        "Checkout code": "success",
+        "GitGuardian secret scanning": "success",
+        "Setup JDK": "success",
+        "Initialize CodeQL": "success",
+        "Build project": "success",
+        "Perform CodeQL Analysis": "success",
+        "Setup Snyk CLI": "success",
+        "Snyk monitor (snapshot to Snyk dashboard)": "success",
+        "Snyk vulnerability scan": "failure",
+        "Check for Dependabot alerts": "success"
+      }
+    },
+    "Build and test": {
+      "conclusion": "success",
+      "url": "https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527/job/149116923937",
+      "steps": {
+        "Checkout code": "success",
+        "Setup JDK": "success",
+        "Test, JaCoCo quality gates and install Commons Imaging Library": "success",
+        "Test and JaCoCo quality gates on Backend Service": "success",
+        "Generate test report": "success",
+        "Upload library coverage to Codecov": "success",
+        "Upload backend coverage to Codecov": "success",
+        "Upload test results to Codecov": "success",
+        "Upload JaCoCo reports": "success"
+      }
+    },
+    "Code Quality (SonarQube Cloud)": {
+      "conclusion": "success",
+      "url": "https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527/job/149116925477",
+      "steps": {
+        "Checkout code": "success",
+        "Setup JDK": "success",
+        "Compile library and backend": "success",
+        "Download JaCoCo reports": "success",
+        "SonarQube Cloud scan": "success"
+      }
+    }
+  }
+}
