@@ -21,7 +21,7 @@
         "commit": "958580e",
         "tags": ["from historical scan", "publicly exposed", "default branch"],
         "status": "triggered",
-        "assessment": "false positive: '?Imposta' is the error message of the ${POSTGRES_PASSWORD:?msg} interpolation; the real password lives in the git-ignored .env"
+        "assessment": "false positive: the flagged value is the error message of Compose's mandatory-variable interpolation for the DB password, not a password; the real one lives in the git-ignored .env"
       }
     ]
   }

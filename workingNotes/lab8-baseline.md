@@ -19,13 +19,17 @@ Export sintetici (conteggi e criticità) in [`lab8-baseline/`](lab8-baseline/).
   - Tag: *publicly exposed*, *default branch*.
   - Posizione: `docker-compose.yml` righe 23-24, introdotto nel commit `958580e`.
 - **Valutazione: falso positivo.**
-  - Il valore rilevato come password è `?Imposta`, cioè il messaggio d'errore della sintassi Compose `${POSTGRES_PASSWORD:?Imposta POSTGRES_PASSWORD nel file .env}`. Quella sintassi fa fallire Compose se la variabile non è definita.
+  - Il valore rilevato come password è il messaggio d'errore dell'interpolazione Compose "variabile obbligatoria" (`docker-compose.yml:24`), che fa fallire Compose se la password del DB non è definita.
   - La password reale è in `.env`, che è in `.gitignore`; nel repo c'è solo `.env.example`.
   - `imaging` è lo username del DB e non è un segreto.
   - Spunto per il report: anche se è un falso positivo, mostra che il detector reagisce allo schema `*_USERNAME` + `*_PASSWORD` vicini.
 - **Da fare in v2:**
   - Marcare l'incidente come *Ignore → False positive* nella dashboard.
   - Valutare di rendere esplicito il pattern, ad esempio con un messaggio senza `?` attaccato o con `env_file:` al posto delle variabili inline.
+- **Evento successivo alla baseline (run [48539699611](https://github.com/Peenguino/swDepCourseProject/actions/runs/48539699611)):**
+  - ggshield in CI ha bloccato il push perché la prima versione di questa documentazione citava per esteso la sintassi di interpolazione. In `gitguardian.json` il detector *Generic Password* l'ha letta come `password = msg`: incidente `#42976320`, secondo falso positivo.
+  - Effetto a cascata: il job `security` si è fermato, quindi Snyk non è stato eseguito.
+  - **Fix:** documentazione riformulata senza la sintassi letterale. Anche questo incidente va marcato *False positive* in dashboard.
 
 ## Snyk
 
