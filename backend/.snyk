@@ -1,0 +1,17 @@
+# Snyk (https://snyk.io) policy file for imaging-backend (lab 8).
+# Every ignore must have a justification and an expiry date, so it gets re-evaluated.
+version: v1.25.0
+ignore:
+  SNYK-JAVA-ORGGLASSFISHJAXB-20883142:
+    - '*':
+        reason: >-
+          CVE-2026-92877 (XXE in jaxb-core XmlFactory). Already fixed upstream in 4.0.10, which we
+          force via glassfish-jaxb.version: diffing jaxb-ri tags 4.0.9-RI and 4.0.10-RI shows that
+          XmlFactory now sets disallow-doctype-decl and disables external entities and external DTD
+          loading. The Snyk advisory still marks every version >= 4.0.0-M4 as vulnerable because the
+          4.0.10 release (2026-12-10) is not yet in its database. Exposure is low anyway: jaxb is only
+          a runtime dependency of hibernate-core, and the backend does not use JAXB or XML (JSON and
+          multipart API only, no orm.xml). Short expiry: re-check once the advisory is updated.
+        expires: 2027-01-11T00:00:00.000Z
+        created: 2026-12-11T12:00:00.000Z
+patch: {}

@@ -8,7 +8,8 @@ Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](
 |---|---|---|---|---|---|---|
 | Baseline | Spring Boot 3.5.7 | [48532872527](https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527) | 22 | 54 | 76 | [snyk.json](lab8-baseline/snyk.json) |
 | 1 | Boot 3.5.16 (ultima patch 3.5.x) + override `commons-lang3.version=3.22.0` | [48772669841](https://github.com/Peenguino/swDepCourseProject/actions/runs/48772669841) | 14 | 31 | 45 | [snyk-step1-boot-3.5.16.json](lab8-v2/snyk-step1-boot-3.5.16.json) |
-| 2 | Migrazione major a Spring Boot 4.2.0 + override `postgresql.version=42.7.15` e `glassfish-jaxb.version=4.0.10` | _da eseguire in CI_ | | | | |
+| 2 | Migrazione major a Spring Boot 4.2.0 + override `postgresql.version=42.7.15` e `glassfish-jaxb.version=4.0.10` | [48777061577](https://github.com/Peenguino/swDepCourseProject/actions/runs/48777061577) | 0 | 1 | 1 | [snyk-step2-boot-4.2.0.json](lab8-v2/snyk-step2-boot-4.2.0.json) |
+| 3 | Ignore motivato di `jaxb-core` 4.0.10 in `backend/.snyk` (ritardo del database Snyk) | _da eseguire in CI_ | | | | |
 
 ### Step 1: aggiornamento di patch (−31: −8 critical, −23 high)
 - L'aggiornamento di patch ha chiuso 31 vulnerabilità, tra cui quella di `commons-lang3`, che il BOM di Spring Boot riportava a una versione vulnerabile.
@@ -65,6 +66,13 @@ Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](
 - **Fallback:** se Snyk segnalasse ancora la 4.0.10 per ritardo del suo database, la si ignorerebbe in `.snyk` con scadenza breve e motivazione "fix verificato nel sorgente upstream".
 - **Lezione per il report:** un tool SCA è affidabile quanto il suo database di vulnerabilità. La verifica manuale ha trovato una correzione che il tool non conosceva ancora.
 
-**Atteso da Snyk:**
-- 0 issue ≥ high, se il database Snyk riconosce la correzione di jaxb 4.0.10.
-- Da confermare col run CI.
+**Risultato in CI (run [48777061577](https://github.com/Peenguino/swDepCourseProject/actions/runs/48777061577)):**
+- Da 45 a **1** issue (−14 critical, −30 high). Rispetto alla baseline: 76 → 1.
+- L'unica rimasta è proprio `jaxb-core@4.0.10`: l'advisory Snyk è ancora `[4.0.0-M4,]` con `fixedIn = []`. Questo conferma il ritardo del database.
+
+### Step 3: ignore motivato in `.snyk`
+- Creato `backend/.snyk`: è il file di policy che Snyk legge dalla cartella del manifest quando si usa `--all-projects`.
+- L'ignore di `SNYK-JAVA-ORGGLASSFISHJAXB-20883142` riporta:
+  - la motivazione completa: fix verificato nel sorgente upstream, ritardo del database, esposizione bassa;
+  - una **scadenza breve** (2027-01-11). Dopo quella data Snyk torna a segnalarla, e si verifica se l'advisory è stato aggiornato.
+- Non è un "ignore perché non c'è fix": la versione corretta è già in uso, e l'ignore copre solo l'errore del database del tool.
