@@ -119,7 +119,7 @@ class ImageControllerTest {
         ResponseEntity<ApiExceptionHandler.ApiError> response =
                 new ApiExceptionHandler().handleUploadSize();
 
-        assertEquals(HttpStatus.PAYLOAD_TOO_LARGE, response.getStatusCode());
+        assertEquals(HttpStatus.CONTENT_TOO_LARGE, response.getStatusCode());
         assertEquals("Il file supera il limite di 10 MB", response.getBody().message());
     }
 }

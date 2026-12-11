@@ -205,7 +205,7 @@ public class ImageService {
             byte[] output = Imaging.writeImageToBytes(image, ImageFormats.PNG);
             return new PngImage(output, asset.getTitle() + ".png");
         } catch (ImagingException | IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                     "Questo formato non può essere decodificato", e);
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Conversione non riuscita", e);

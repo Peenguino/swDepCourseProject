@@ -1,0 +1,119 @@
+{
+  "step": "1 - Spring Boot 3.5.7 -> 3.5.16 (latest 3.5.x patch) + commons-lang3.version=3.22.0 override",
+  "commit": "370440da",
+  "ci_scan": {
+    "run_id": 48772669841,
+    "url": "https://github.com/Peenguino/swDepCourseProject/actions/runs/48772669841",
+    "result": "failed",
+    "exit_code": 1,
+    "reason": "vulnerabilities at or above the high severity threshold",
+    "source": "artifact snyk-results (snyk test --json-file-output)"
+  },
+  "threshold": "high",
+  "projects_tested": 2,
+  "summary": {
+    "total_open": 45,
+    "by_severity": {
+      "critical": 14,
+      "high": 31
+    }
+  },
+  "delta_vs_baseline": {
+    "total": -31,
+    "critical": -8,
+    "high": -23
+  },
+  "by_project": {
+    "pom.xml": {
+      "critical": 0,
+      "high": 0
+    },
+    "backend/pom.xml": {
+      "critical": 14,
+      "high": 31
+    }
+  },
+  "by_package": {
+    "org.postgresql:postgresql@42.7.11": {
+      "high": 5,
+      "critical": 4
+    },
+    "org.apache.tomcat.embed:tomcat-embed-core@10.1.55": {
+      "high": 5,
+      "critical": 4
+    },
+    "com.fasterxml.jackson.core:jackson-databind@2.21.4": {
+      "critical": 1,
+      "high": 3
+    },
+    "org.springframework:spring-web@6.2.19": {
+      "high": 4
+    },
+    "org.apache.tomcat.embed:tomcat-embed-websocket@10.1.55": {
+      "critical": 1,
+      "high": 2
+    },
+    "org.springframework:spring-expression@6.2.19": {
+      "high": 2
+    },
+    "org.springframework:spring-beans@6.2.19": {
+      "high": 2
+    },
+    "com.fasterxml.jackson.core:jackson-core@2.21.4": {
+      "high": 2
+    },
+    "io.micrometer:micrometer-core@1.15.12": {
+      "high": 2
+    },
+    "org.springframework.boot:spring-boot-actuator-autoconfigure@3.5.16": {
+      "critical": 2
+    },
+    "org.springframework:spring-webmvc@6.2.19": {
+      "critical": 1
+    },
+    "org.springframework.boot:spring-boot-actuator@3.5.16": {
+      "high": 1
+    },
+    "org.glassfish.jaxb:jaxb-core@4.0.9": {
+      "high": 1
+    },
+    "ch.qos.logback:logback-core@1.5.34": {
+      "high": 1
+    },
+    "org.springframework.boot:spring-boot-autoconfigure@3.5.16": {
+      "critical": 1
+    },
+    "org.springframework:spring-core@6.2.19": {
+      "high": 1
+    }
+  },
+  "remaining_classification": {
+    "fixable_on_boot_3.5_via_patch_overrides": {
+      "count": 28,
+      "critical": 10,
+      "packages": [
+        "postgresql -> 42.7.15",
+        "tomcat-embed -> 10.1.60",
+        "jackson -> 2.21.8",
+        "logback -> 1.5.36"
+      ]
+    },
+    "fixable_only_on_boot_4_spring_7": {
+      "count": 16,
+      "critical": 4,
+      "packages": [
+        "spring-web/webmvc/beans/expression/core 6.2.19",
+        "spring-boot(-actuator)(-autoconfigure) 3.5.16",
+        "micrometer-core 1.15.12"
+      ]
+    },
+    "no_fix_available": {
+      "count": 1,
+      "critical": 0,
+      "packages": [
+        "jaxb-core 4.0.9 (XXE, via hibernate-core)"
+      ]
+    }
+  },
+  "decision": "migrate to Spring Boot 4.x: the 3.5 line no longer receives fixes for 16 of them (4 critical)"
+}

@@ -301,7 +301,7 @@ class ImageServiceTest {
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
                 () -> service.convertToPng(asset.getId()));
 
-        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, exception.getStatusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_CONTENT, exception.getStatusCode());
     }
 
     private ImageAsset asset(String storageFilename) {

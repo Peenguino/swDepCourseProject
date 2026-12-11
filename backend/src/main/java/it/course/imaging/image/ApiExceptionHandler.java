@@ -26,7 +26,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ApiError> handleUploadSize() {
-        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(new ApiError("Il file supera il limite di 10 MB"));
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(new ApiError("Il file supera il limite di 10 MB"));
     }
 
     public record ApiError(String message) {

@@ -7,8 +7,8 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <!-- Lab 8: 3.5.7 -> 3.5.16 (latest 3.5.x patch) to pull in patched Tomcat/Spring managed versions flagged by Snyk -->
-    <version>3.5.16</version>
+    <!-- Lab 8: 3.5.7 -> 3.5.16 (patch) -> 4.2.0 (major): the 3.5 line gets no fixes for Spring Framework 6.2 / Boot 3.5 CVEs flagged by Snyk -->
+    <version>4.2.0</version>
     <relativePath/>
   </parent>
 
@@ -22,9 +22,14 @@
     <!-- PITest quality gates (override: -Dpitest.mutationThreshold=0 per la baseline) -->
     <pitest.mutationThreshold>80</pitest.mutationThreshold>
     <pitest.coverageThreshold>80</pitest.coverageThreshold>
-    <!-- Lab 8: the Spring Boot BOM manages commons-lang3 and downgraded the library's 3.22.0 to a
+    <!-- Lab 8: the Spring Boot BOM manages commons-lang3 and (on 3.5.x) downgraded the library's 3.22.0 to a
          vulnerable version (SNYK-JAVA-ORGAPACHECOMMONS-10734078, fixed in 3.18.0): align with the library -->
     <commons-lang3.version>3.22.0</commons-lang3.version>
+    <!-- Lab 8: Boot 4.2.0 manages 42.7.14, but 7 Snyk issues (4 critical) are fixed only in 42.7.15 -->
+    <postgresql.version>42.7.15</postgresql.version>
+    <!-- Lab 8: Boot 4.2.0 manages 4.0.9 (XXE, SNYK-JAVA-ORGGLASSFISHJAXB-20883142 / CVE-2026-92877, via hibernate-core).
+         4.0.10 hardens XmlFactory (disallow-doctype-decl, no external entities/DTD); verified in jaxb-ri tag 4.0.10-RI -->
+    <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version>
   </properties>
 
   <dependencies>
@@ -35,7 +40,8 @@
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-web</artifactId>
+      <!-- Boot 4: spring-boot-starter-web is deprecated in favor of spring-boot-starter-webmvc -->
+      <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -62,6 +68,12 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Boot 4: TestRestTemplate moved out of spring-boot-test into its own module -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-resttestclient</artifactId>
       <scope>test</scope>
     </dependency>
     <dependency>
