@@ -311,8 +311,8 @@ public final class T4AndT6Compression {
      */
     public static byte[] compressT6(final byte[] uncompressed, final int width, final int height) throws ImagingException {
         try (ByteArrayInputStream bais = new ByteArrayInputStream(uncompressed);
-                BitInputStreamFlexible inputStream = new BitInputStreamFlexible(bais)) {
-            final BitArrayOutputStream outputStream = new BitArrayOutputStream();
+                BitInputStreamFlexible inputStream = new BitInputStreamFlexible(bais);
+                BitArrayOutputStream outputStream = new BitArrayOutputStream()) {
             int[] referenceLine = Allocator.intArray(width);
             int[] codingLine = Allocator.intArray(width);
             for (int y = 0; y < height; y++) {

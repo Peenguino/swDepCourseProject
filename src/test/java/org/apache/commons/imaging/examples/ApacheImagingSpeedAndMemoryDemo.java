@@ -167,7 +167,7 @@ import org.apache.commons.lang3.ArrayUtils;
 /**
  * A "test stand" for evaluating the speed an memory use of different Apache Imaging operations
  */
-class ApacheImagingSpeedAndMemoryTest {
+class ApacheImagingSpeedAndMemoryDemo {
 
     /**
      * Create an instance of the speed and memory test class and execute a test loop for the specified file.
@@ -179,7 +179,7 @@ class ApacheImagingSpeedAndMemoryTest {
             throw new IllegalArgumentException("Missing path to file to test.");
         }
         final String name = args[0];
-        final ApacheImagingSpeedAndMemoryTest testStand = new ApacheImagingSpeedAndMemoryTest();
+        final ApacheImagingSpeedAndMemoryDemo testStand = new ApacheImagingSpeedAndMemoryDemo();
         testStand.performTest(System.out, name);
     }
 

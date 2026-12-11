@@ -9,7 +9,7 @@ Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](
 | Baseline | Spring Boot 3.5.7 | [48532872527](https://github.com/Peenguino/swDepCourseProject/actions/runs/48532872527) | 22 | 54 | 76 | [snyk.json](lab8-baseline/snyk.json) |
 | 1 | Boot 3.5.16 (ultima patch 3.5.x) + override `commons-lang3.version=3.22.0` | [48772669841](https://github.com/Peenguino/swDepCourseProject/actions/runs/48772669841) | 14 | 31 | 45 | [snyk-step1-boot-3.5.16.json](lab8-v2/snyk-step1-boot-3.5.16.json) |
 | 2 | Migrazione major a Spring Boot 4.2.0 + override `postgresql.version=42.7.15` e `glassfish-jaxb.version=4.0.10` | [48777061577](https://github.com/Peenguino/swDepCourseProject/actions/runs/48777061577) | 0 | 1 | 1 | [snyk-step2-boot-4.2.0.json](lab8-v2/snyk-step2-boot-4.2.0.json) |
-| 3 | Ignore motivato di `jaxb-core` 4.0.10 in `backend/.snyk` (ritardo del database Snyk) | _da eseguire in CI_ | | | | |
+| 3 | Ignore motivato di `jaxb-core` 4.0.10 in `backend/.snyk` (ritardo del database Snyk) | [48778640001](https://github.com/Peenguino/swDepCourseProject/actions/runs/48778640001) | 0 | 0 | **0** (1 ignored) | [snyk-step3-policy-ignore.json](lab8-v2/snyk-step3-policy-ignore.json) |
 
 ### Step 1: aggiornamento di patch (−31: −8 critical, −23 high)
 - L'aggiornamento di patch ha chiuso 31 vulnerabilità, tra cui quella di `commons-lang3`, che il BOM di Spring Boot riportava a una versione vulnerabile.
@@ -76,3 +76,8 @@ Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](
   - la motivazione completa: fix verificato nel sorgente upstream, ritardo del database, esposizione bassa;
   - una **scadenza breve** (2027-01-11). Dopo quella data Snyk torna a segnalarla, e si verifica se l'advisory è stato aggiornato.
 - Non è un "ignore perché non c'è fix": la versione corretta è già in uso, e l'ignore copre solo l'errore del database del tool.
+
+**Risultato in CI (run [48778640001](https://github.com/Peenguino/swDepCourseProject/actions/runs/48778640001)):**
+- `snyk test` ✅: 0 issue ≥ high e 1 ignorata tramite policy. **Pipeline completamente verde** (test, security, quality) per la prima volta dall'introduzione dei tre tool.
+- **Percorso complessivo:** 76 → 45 → 1 → 0 vulnerabilità ≥ high (critical 22 → 14 → 0 → 0).
+- **Promemoria:** l'ignore scade il **2027-01-11**. Prima di quella data va verificato se l'advisory Snyk riconosce 4.0.10 come fix; in quel caso si rimuove l'ignore.
