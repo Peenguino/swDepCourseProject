@@ -475,7 +475,7 @@ public class IptcParser extends BinaryFileParser {
             elements = new ArrayList<>(elements);
 
             // sort the list. Records must be in numerical order.
-            final Comparator<IptcRecord> comparator = (e1, e2) -> e2.iptcType.getType() - e1.iptcType.getType();
+            final Comparator<IptcRecord> comparator = (e1, e2) -> Integer.compare(e2.iptcType.getType(), e1.iptcType.getType());
             elements.sort(comparator);
             // TODO: make sure order right
 

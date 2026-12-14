@@ -28,9 +28,9 @@ import org.apache.commons.imaging.ImagingException;
 public class LongestAxisMedianCut implements MedianCut {
     private static final Comparator<ColorGroup> COMPARATOR = (cg1, cg2) -> {
         if (cg1.maxDiff == cg2.maxDiff) {
-            return cg2.diffTotal - cg1.diffTotal;
+            return Integer.compare(cg2.diffTotal, cg1.diffTotal);
         }
-        return cg2.maxDiff - cg1.maxDiff;
+        return Integer.compare(cg2.maxDiff, cg1.maxDiff);
     };
 
     /**

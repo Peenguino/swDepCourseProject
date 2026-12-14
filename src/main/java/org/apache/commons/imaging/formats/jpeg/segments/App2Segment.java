@@ -85,7 +85,7 @@ public final class App2Segment extends AppnSegment implements Comparable<App2Seg
 
     @Override
     public int compareTo(final App2Segment other) {
-        return curMarker - other.curMarker;
+        return Integer.compare(curMarker, other.curMarker);
     }
 
     @Override

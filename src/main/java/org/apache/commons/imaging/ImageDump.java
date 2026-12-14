@@ -103,7 +103,9 @@ public class ImageDump {
         final IccProfileParser parser = new IccProfileParser();
 
         final IccProfileInfo info = parser.getIccProfileInfo(bytes);
-        info.dump(prefix);
+        if (info != null) {
+            info.dump(prefix);
+        }
     }
 
     private String toName(final ColorSpace cs) {

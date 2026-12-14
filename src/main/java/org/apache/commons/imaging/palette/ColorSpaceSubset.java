@@ -26,7 +26,7 @@ final class ColorSpaceSubset {
 
         @Override
         public int compare(final ColorSpaceSubset c1, final ColorSpaceSubset c2) {
-            return c1.rgb - c2.rgb;
+            return Integer.compare(c1.rgb, c2.rgb);
         }
     }
 

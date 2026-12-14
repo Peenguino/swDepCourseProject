@@ -133,7 +133,11 @@ class XpmParserBranchTest {
         "/* XPM */\nstatic char * a[] = {\"1 1 1 1\",\"a c %123\",\"a\"};",
         "/* XPM */\nstatic char * a[] = {\"1 2 1 1\",\"a c red\",\"a\"};",
         "/* XPM */\nstatic char * a[] = {\"1 1 1 1\",\"a c red\",\"b\"};",
-        "/* XPM */\nstatic char * a[] = {\"1 1 1 1\",\"a c red\",\"a\"}"
+        "/* XPM */\nstatic char * a[] = {\"1 1 1 1\",\"a c red\",\"a\"}",
+        // files truncated where a string, or the separator after it, is expected
+        "/* XPM */\nstatic char * a[] = {",
+        "/* XPM */\nstatic char * a[] = {\"1 1 1 1\"",
+        "/* XPM */\nstatic char * a[] = {\"1 1 1 1\",\"a c red\",\"a\""
     })
     void testMalformedFilesAreRejected(final String text) {
         assertThrows(ImagingException.class, () -> PARSER.getBufferedImage(src(text), null));

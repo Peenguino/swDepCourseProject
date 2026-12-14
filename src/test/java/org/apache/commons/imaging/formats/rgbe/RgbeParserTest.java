@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Dimension;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
@@ -108,5 +109,36 @@ public class RgbeParserTest {
     public void testRgbeImagingParameters() {
         final RgbeImagingParameters params = new RgbeImagingParameters();
         assertNotNull(params);
+    }
+
+    /** Builds a 4x1 image: the scan line needs 16 bytes once decompressed (4 pixels, 4 channels). */
+    private static ByteSource singleScanLine(final int... compressed) throws IOException {
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write("#?RADIANCE\n\n-Y 1 +X 4\n".getBytes(StandardCharsets.US_ASCII));
+        out.write(new byte[] { 2, 2, 0, 4 });
+        for (final int b : compressed) {
+            out.write(b);
+        }
+        return ByteSource.array(out.toByteArray());
+    }
+
+    @Test
+    public void testCompleteScanLineIsDecoded() throws IOException {
+        // one run of 16 equal bytes
+        assertEquals(4, new RgbeImageParser().getBufferedImage(singleScanLine(0x80 | 16, 100), new RgbeImagingParameters()).getWidth());
+    }
+
+    @Test
+    public void testTruncatedLiteralIsRejected() throws IOException {
+        // 16 literal bytes announced, only 3 present: the missing ones must not be read as 0xFF
+        final ByteSource source = singleScanLine(16, 1, 2, 3);
+        assertThrows(ImagingException.class, () -> new RgbeImageParser().getBufferedImage(source, new RgbeImagingParameters()));
+    }
+
+    @Test
+    public void testTruncatedRunIsRejected() throws IOException {
+        // run of 16 bytes announced, but the file ends before the value to repeat
+        final ByteSource source = singleScanLine(0x80 | 16);
+        assertThrows(ImagingException.class, () -> new RgbeImageParser().getBufferedImage(source, new RgbeImagingParameters()));
     }
 }

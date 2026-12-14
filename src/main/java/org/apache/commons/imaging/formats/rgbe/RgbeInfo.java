@@ -43,21 +43,27 @@ final class RgbeInfo implements Closeable {
         int position = 0;
         final int total = out.length;
         while (position < total) {
-            final int n = in.read();
-            if (n < 0) {
-                throw new ImagingException("Error decompressing RGBE file");
-            }
+            final int n = readUnsignedByte(in);
             if (n > 128) {
-                final int value = in.read();
+                final int value = readUnsignedByte(in);
                 for (int i = 0; i < (n & 0x7f); i++) {
                     out[position++] = (byte) value;
                 }
             } else {
                 for (int i = 0; i < n; i++) {
-                    out[position++] = (byte) in.read();
+                    out[position++] = (byte) readUnsignedByte(in);
                 }
             }
         }
+    }
+
+    /** Reads a byte (0-255), failing at the end of the stream rather than passing -1 on as if it were pixel data. */
+    private static int readUnsignedByte(final InputStream in) throws IOException, ImagingException {
+        final int value = in.read();
+        if (value < 0) {
+            throw new ImagingException("Error decompressing RGBE file");
+        }
+        return value;
     }
 
     private final InputStream in;

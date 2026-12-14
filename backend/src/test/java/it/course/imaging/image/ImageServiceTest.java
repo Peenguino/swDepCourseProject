@@ -3,6 +3,7 @@ package it.course.imaging.image;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -290,6 +291,19 @@ class ImageServiceTest {
         assertEquals(ImageFormats.PNG, Imaging.guessFormat(converted.bytes()));
         assertEquals(asset.getWidth(), Imaging.getImageSize(converted.bytes()).width);
         assertEquals(asset.getHeight(), Imaging.getImageSize(converted.bytes()).height);
+    }
+
+    @Test
+    void testPngImageComparesArrayContent() {
+        ImageService.PngImage image = new ImageService.PngImage(new byte[] {1, 2, 3}, "a.png");
+        ImageService.PngImage sameContent = new ImageService.PngImage(new byte[] {1, 2, 3}, "a.png");
+
+        assertEquals(image, sameContent);
+        assertEquals(image.hashCode(), sameContent.hashCode());
+        assertNotEquals(image, new ImageService.PngImage(new byte[] {1, 2, 4}, "a.png"));
+        assertNotEquals(image, new ImageService.PngImage(new byte[] {1, 2, 3}, "b.png"));
+        assertNotEquals("a.png", image);
+        assertEquals("PngImage[bytes=3 bytes, filename=a.png]", image.toString());
     }
 
     @Test

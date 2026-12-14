@@ -919,9 +919,9 @@ public final class TiffOutputDirectory extends AbstractTiffOutputItem implements
     public void sortFields() {
         final Comparator<TiffOutputField> comparator = (e1, e2) -> {
             if (e1.tag != e2.tag) {
-                return e1.tag - e2.tag;
+                return Integer.compare(e1.tag, e2.tag);
             }
-            return e1.getSortHint() - e2.getSortHint();
+            return Integer.compare(e1.getSortHint(), e2.getSortHint());
         };
         fields.sort(comparator);
     }

@@ -125,4 +125,5 @@ form.addEventListener('submit', async event => {
   }
 });
 
-loadImages();
+// errors are already handled inside loadImages()
+void loadImages();

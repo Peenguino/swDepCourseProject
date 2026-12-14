@@ -5,7 +5,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.annotation.PostConstruct;
@@ -239,5 +241,23 @@ public class ImageService {
     }
 
     public record PngImage(byte[] bytes, String filename) {
+
+        // the default record methods would compare the array by reference, not by content
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof PngImage other
+                    && Arrays.equals(bytes, other.bytes)
+                    && Objects.equals(filename, other.filename);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(Arrays.hashCode(bytes), filename);
+        }
+
+        @Override
+        public String toString() {
+            return "PngImage[bytes=" + bytes.length + " bytes, filename=" + filename + "]";
+        }
     }
 }
