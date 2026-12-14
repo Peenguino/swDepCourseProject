@@ -1,0 +1,131 @@
+{
+  "dashboard": "https://sonarcloud.io/summary/overall?id=Peenguino_swDepCourseProject",
+  "analysis": {
+    "date": "2026-12-14T10:38:58+0000",
+    "commit": "d7930d4c"
+  },
+  "quality_gate": {
+    "status": "OK",
+    "scope": "new code",
+    "conditions": {
+      "new_reliability_rating": {
+        "status": "OK",
+        "value": "1"
+      },
+      "new_security_rating": {
+        "status": "OK",
+        "value": "1"
+      },
+      "new_maintainability_rating": {
+        "status": "OK",
+        "value": "1"
+      },
+      "new_coverage": {
+        "status": "OK",
+        "value": "92.0"
+      },
+      "new_duplicated_lines_density": {
+        "status": "OK",
+        "value": "0.0"
+      },
+      "new_security_hotspots_reviewed": {
+        "status": "OK",
+        "value": "100.0"
+      }
+    }
+  },
+  "ratings": {
+    "reliability": "A",
+    "security": "A",
+    "maintainability": "A",
+    "security_review": "A"
+  },
+  "metrics": {
+    "ncloc": 31520,
+    "coverage_pct": 90.7,
+    "duplicated_lines_pct": 2.4,
+    "technical_debt_min": 0
+  },
+  "issues": {
+    "total_open": 0,
+    "by_type": {
+      "bug": 0,
+      "vulnerability": 0,
+      "code_smell": 0,
+      "security_hotspot": 0
+    }
+  },
+  "baseline_issues_outcome": {
+    "baseline_total": 72,
+    "fixed_in_code": 19,
+    "accepted": 53,
+    "note": "part of the rating gain comes from accepted issues, not from code changes"
+  },
+  "fixed": {
+    "ca6420a2": {
+      "java:S2095": 1,
+      "java:S2387": 1,
+      "java:S2187": 1
+    },
+    "d7930d4c": {
+      "java:S9354": 11,
+      "javabugs:S2259": 2,
+      "java:S9130": 1,
+      "java:S6218": 1,
+      "javascript:S9383": 1
+    }
+  },
+  "accepted": {
+    "java:S2390": {
+      "count": 49,
+      "severity": "CRITICAL",
+      "file": "AbstractFieldType.java",
+      "reason": "one design choice reported 49 times: subclasses exposed as public static constants of the parent; moving them breaks the library's public API"
+    },
+    "java:S1845": {
+      "count": 4,
+      "severity": "BLOCKER",
+      "files": [
+        "TiffDirectoryType.java",
+        "IccTagDataTypes.java",
+        "IccTagTypes.java",
+        "IptcTypes.java"
+      ],
+      "reason": "public enum field `name` is published API; renaming it breaks compatibility"
+    }
+  },
+  "trend": [
+    {
+      "step": "baseline (3a4fe130)",
+      "reliability": "E",
+      "open": 72,
+      "blocker": 7,
+      "critical": 50,
+      "major": 15
+    },
+    {
+      "step": "1: 3 BLOCKER fixed (ca6420a2)",
+      "reliability": "D",
+      "open": 69,
+      "blocker": 4,
+      "critical": 50,
+      "major": 15
+    },
+    {
+      "step": "2: 4 S1845 accepted",
+      "reliability": "D",
+      "open": 65,
+      "blocker": 0,
+      "critical": 50,
+      "major": 15
+    },
+    {
+      "step": "3: 16 bugs fixed (d7930d4c) + 49 S2390 accepted",
+      "reliability": "A",
+      "open": 0,
+      "blocker": 0,
+      "critical": 0,
+      "major": 0
+    }
+  ]
+}

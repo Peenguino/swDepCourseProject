@@ -1,0 +1,34 @@
+{
+  "dashboard": "https://dashboard.gitguardian.com",
+  "ci_scan": {
+    "run_id": 49266711907,
+    "scope": "commit range of the push",
+    "secrets_found": 0,
+    "result": "passed"
+  },
+  "incidents_total": 2,
+  "open": 0,
+  "real_secrets": 0,
+  "incidents": [
+    {
+      "id": 42972324,
+      "detector": "Username Password",
+      "severity": "high",
+      "file": "docker-compose.yml",
+      "found_by": "historical scan",
+      "status": "ignored",
+      "resolution": "not a secret (false positive)",
+      "reason": "error message of Compose's mandatory-variable interpolation, not a password; the real one lives in the git-ignored .env"
+    },
+    {
+      "id": 42976320,
+      "detector": "Generic Password",
+      "severity": "high",
+      "file": "workingNotes/lab8-baseline/gitguardian.json",
+      "found_by": "CI scan (run 48539699611, job blocked)",
+      "status": "ignored",
+      "resolution": "not a secret (false positive)",
+      "reason": "our own write-up of the first incident quoted the same syntax; text reworded in 370440da"
+    }
+  ]
+}

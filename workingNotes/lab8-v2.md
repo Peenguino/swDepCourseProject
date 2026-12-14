@@ -2,6 +2,19 @@
 
 Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](lab8-v2/).
 
+## Riepilogo baseline → v2
+
+| Tool | Metrica | Baseline (`3a4fe130`) | v2 (`d7930d4c`) | Export v2 |
+|---|---|---|---|---|
+| CI | Esito pipeline | ❌ failure (Snyk) | ✅ success | [ci-run.json](lab8-v2/ci-run.json) |
+| Snyk | Vulnerabilità ≥ high | 76 (22 critical, 54 high) | **0** (1 ignorata con scadenza) | [step 3](lab8-v2/snyk-step3-policy-ignore.json) |
+| GitGuardian | Incidenti aperti | 1 | **0** (2 falsi positivi, nessun segreto reale) | [gitguardian.json](lab8-v2/gitguardian.json) |
+| SonarQube Cloud | Reliability | E | **A** | [sonarcloud.json](lab8-v2/sonarcloud.json) |
+| SonarQube Cloud | Issue aperte | 72 (7 BLOCKER, 50 CRITICAL, 15 MAJOR) | **0** (19 corrette, 53 accettate) | [sonarcloud.json](lab8-v2/sonarcloud.json) |
+| SonarQube Cloud | Coverage / duplicazioni | 90.7% / 2.4% | 90.7% / 2.4% | [sonarcloud.json](lab8-v2/sonarcloud.json) |
+
+Security e Maintainability erano già A nella baseline e lo sono rimaste.
+
 ## Snyk: percorso di remediation
 
 | Step | Intervento | Run | Critical | High | Totale ≥ high | Export |
@@ -81,3 +94,59 @@ Confronto con la [baseline](lab8-baseline.md). Export sintetici in [`lab8-v2/`](
 - `snyk test` ✅: 0 issue ≥ high e 1 ignorata tramite policy. **Pipeline completamente verde** (test, security, quality) per la prima volta dall'introduzione dei tre tool.
 - **Percorso complessivo:** 76 → 45 → 1 → 0 vulnerabilità ≥ high (critical 22 → 14 → 0 → 0).
 - **Promemoria:** l'ignore scade il **2027-01-11**. Prima di quella data va verificato se l'advisory Snyk riconosce 4.0.10 come fix; in quel caso si rimuove l'ignore.
+
+## SonarQube Cloud: percorso di remediation
+
+| Step | Intervento | Reliability | Aperte | BLOCKER | CRITICAL | MAJOR |
+|---|---|---|---|---|---|---|
+| Baseline | Prima analisi in CI | E | 72 | 7 | 50 | 15 |
+| 1 | 3 BLOCKER corretti (`ca6420a2`) | D | 69 | 4 | 50 | 15 |
+| 2 | 4 `S1845` accettate | D | 65 | 0 | 50 | 15 |
+| 3 | 16 bug corretti (`d7930d4c`) e 49 `S2390` accettate | **A** | **0** | 0 | 0 | 0 |
+
+**Attenzione nel report:** il passaggio a 0 issue non è tutto merito di correzioni. Delle 72 issue, **19 sono corrette nel codice** e **53 accettate** con motivazione. Senza gli Accept delle `S2390` (CRITICAL) la Reliability sarebbe rimasta D.
+
+### Corrette nel codice (19)
+
+| Regola | N. | Dove | Correzione |
+|---|---|---|---|
+| `S2095` (BLOCKER) | 1 | `T4AndT6Compression` | Stream di output spostato nel try-with-resources |
+| `S2387` (BLOCKER) | 1 | `DataReaderStrips` | Rimosso il campo che duplicava quello ereditato |
+| `S2187` (BLOCKER) | 1 | `ApacheImagingSpeedAndMemoryTest` | Rinominata in `...Demo`: era un esempio con `main`, non un test |
+| `S9130` (CRITICAL) | 1 | `RgbeInfo` | **Bug reale**, vedi sotto |
+| `S2259` | 2 | `XpmImageParser`, `ImageDump` | **Bug reale** nel primo, controllo difensivo sul `null` nel secondo |
+| `S9354` | 11 | 6 comparatori/`compareTo` | `Integer.compare` al posto della sottrazione (overflow), stesso ordinamento |
+| `S6218` | 1 | `ImageService.PngImage` (backend) | `equals`/`hashCode`/`toString` sul contenuto dell'array |
+| `S9383` | 1 | `frontend/app.js` | `void loadImages()`: la funzione gestisce già i propri errori |
+
+### I due bug reali trovati da Sonar
+Entrambi riguardano file **troncati**, cioè input non fidato per una libreria di parsing:
+- **RGBE:** `read()` restituisce -1 a fine file e il valore veniva convertito in byte senza controllo. Un file incompleto era **accettato in silenzio**, con i byte mancanti riempiti a `0xFF`. Ora dà `ImagingException`. Lo stesso difetto era presente anche nel ramo delle sequenze ripetute, che Sonar non segnalava: trovato leggendo il codice.
+- **XPM:** a fine file il tokenizer restituisce `null` e il parser dava `NullPointerException`. Ora dà `ImagingException`, l'errore previsto dall'API.
+
+**Prova:** i 5 casi di test sui file troncati (2 RGBE, 3 XPM) sono stati eseguiti prima della correzione e **fallivano tutti**. I 1805 test esistenti non coprivano questi casi, nonostante la coverage al 90.7%.
+
+### Accettate (53)
+- **`S2390` ×49 (CRITICAL), tutte in `AbstractFieldType`:** è una sola scelta di design segnalata 49 volte. La classe padre espone le proprie sottoclassi come costanti pubbliche statiche. Spostarle romperebbe l'API pubblica. Il rischio è un deadlock teorico se padre e sottoclasse vengono inizializzati da thread diversi; non è mai stato osservato nel progetto, ma resta un **rischio residuo**.
+- **`S1845` ×4 (BLOCKER):** il campo pubblico `name` di quattro enum si confonde con `Enum.name()`. Rinominarlo romperebbe la compatibilità per chi usa la libreria.
+
+### Verifica
+- Libreria: 1811 test, 0 falliti, 7 saltati (erano 1805). Backend: 29 test, 0 falliti (erano 28). Gate JaCoCo rispettati.
+- `frontend/app.js` non ha test automatici.
+- CI: run [49266711907](https://github.com/Peenguino/swDepCourseProject/actions/runs/49266711907) tutto verde. Quality gate OK, coverage sul nuovo codice 92.0% (soglia 80%).
+
+## GitGuardian: esito finale
+- **2 incidenti, 0 segreti reali.** Entrambi marcati *Ignored: not a secret (false positive)* in dashboard.
+  - `#42972324`: messaggio d'errore dell'interpolazione Compose in `docker-compose.yml`.
+  - `#42976320`: la nostra documentazione del primo incidente, che ne citava la sintassi. Ha bloccato la CI e saltato lo scan Snyk.
+- La password reale è sempre rimasta fuori dal repository, in `.env` (in `.gitignore`).
+
+## Spunti per `Security_and_Quality.md`
+1. **I tool si completano:** Dependabot dava 0 alert mentre Snyk trovava 76 vulnerabilità ≥ high, perché analizza anche le dipendenze transitive e gli override del BOM.
+2. **Coverage alta non vuol dire assenza di bug:** 90.7% di coverage, e l'analisi statica ha comunque trovato due difetti reali sui file troncati.
+3. **I risultati vanno valutati, non solo azzerati:** falsi positivi (GitGuardian), database in ritardo (Snyk e `jaxb-core` 4.0.10), scelte di design da accettare (Sonar).
+4. **Le eccezioni vanno motivate e, dove possibile, a scadenza:** `.snyk` scade il 2027-01-11, gli Accept di Sonar hanno un commento.
+5. **Un controllo bloccante può nasconderne un altro:** il falso positivo di GitGuardian ha impedito a Snyk di girare.
+
+## Ancora da verificare
+- `docker compose up` con un PostgreSQL reale dopo la migrazione a Boot 4: i test usano H2.
