@@ -148,5 +148,6 @@ Entrambi riguardano file **troncati**, cioè input non fidato per una libreria d
 4. **Le eccezioni vanno motivate e, dove possibile, a scadenza:** `.snyk` scade il 2027-01-11, gli Accept di Sonar hanno un commento.
 5. **Un controllo bloccante può nasconderne un altro:** il falso positivo di GitGuardian ha impedito a Snyk di girare.
 
-## Ancora da verificare
-- `docker compose up` con un PostgreSQL reale dopo la migrazione a Boot 4: i test usano H2.
+## Verifica con Docker Compose (14/12/2026)
+- Eseguita a mano in locale dopo la migrazione a Boot 4: `docker compose up --build -d` con PostgreSQL 17 reale (i test automatici usano H2).
+- **Esito:** `db`, `backend` e `frontend` tutti **healthy**. L'health check del backend include la connessione al database.

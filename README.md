@@ -18,6 +18,7 @@
 - [Lab 5 - Formal Verification with JML and OpenJML](./reports/verification.md)
 - [Lab 6 - Microbenchmarking with JMH](./reports/benchmarking.md)
 - [Lab 7 - Code Security Analysis Integrated in GitHub](./reports/security.md)
+- [Lab 8 - Security and Code Quality with GitGuardian, Snyk and SonarQube Cloud](./reports/Security_and_Quality.md)
 
 ## Commons Imaging Gallery - Demo
 
