@@ -1,0 +1,4 @@
+$OPENJML_HOME/specs/java/util/stream/Stream.jml:70: warning: JML ignoring statement because model field does not have a representation: java.util.stream.BaseStream.values
+    //@   ensures \result.values.length == this.values.length;
+                         ^
+1 warning

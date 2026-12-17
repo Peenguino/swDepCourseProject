@@ -33,7 +33,13 @@ public final class Allocator {
     private static final /*@ spec_public @*/ int LIMIT;
 
     static {
-        LIMIT = Integer.getInteger(CANONICAL_NAME, DEFAULT);
+        LIMIT = readLimit();
+    }
+
+    // Separate helper only to work around an OpenJML 21.0.29 RAC crash on Integer.getInteger in a static initializer.
+    //@ skiprac
+    private static int readLimit() {
+        return Integer.getInteger(CANONICAL_NAME, DEFAULT);
     }
 
     /**
@@ -77,7 +83,7 @@ public final class Allocator {
      */
     public static <T> ArrayList<T> arrayList(final int request) {
         check(request, Integer.BYTES); // 4 bytes per element
-        return apply(request, ArrayList::new);
+        return apply(request, n -> new ArrayList<>(n)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
     }
 
     /**
@@ -90,7 +96,8 @@ public final class Allocator {
      */
     /*@ public normal_behavior
       @   requires 0 <= request && request <= LIMIT;
-      @   ensures \fresh(\result) && \result.length == request;
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+      @   ensures \result.length == request;
       @ also public exceptional_behavior
       @   requires request > LIMIT;
       @   signals_only AllocationRequestException;
@@ -109,7 +116,8 @@ public final class Allocator {
      */
     /*@ public normal_behavior
       @   requires 0 <= request && request <= LIMIT;
-      @   ensures \fresh(\result) && \result.length == request;
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+      @   ensures \result.length == request;
       @ also public exceptional_behavior
       @   requires request > LIMIT;
       @   signals_only AllocationRequestException;
@@ -269,7 +277,8 @@ public final class Allocator {
      */
     /*@ public normal_behavior
       @   requires 0 <= request && (long) request * Integer.BYTES <= LIMIT;
-      @   ensures \fresh(\result) && \result.length == request;
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+      @   ensures \result.length == request;
       @ also public exceptional_behavior
       @   requires (long) request * Integer.BYTES > LIMIT;
       @   signals_only AllocationRequestException;

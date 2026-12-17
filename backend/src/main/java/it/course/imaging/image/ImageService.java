@@ -73,7 +73,8 @@ public class ImageService {
       @   signals_only RuntimeException; // repository failures are not handled here
       @*/
     public List<ImageResponse> findAll() {
-        return repository.findAllByOrderByCreatedAtDesc().stream().map(ImageResponse::from).toList();
+        // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+        return repository.findAllByOrderByCreatedAtDesc().stream().map(asset -> ImageResponse.from(asset)).toList();
     }
 
     /*@ public behavior
@@ -151,7 +152,7 @@ public class ImageService {
 
     /*@ public behavior
       @   requires id != null && request != null;
-      @   requires isNotBlank(request.title()) && request.title().length() <= 120;
+      @   requires request.title() != null && isNotBlank(request.title()) && request.title().length() <= 120;
       @   requires request.description() == null || request.description().length() <= 1000;
       @   ensures \result != null;
       @   ensures isNotBlank(\result.title()) && isTrimmed(\result.title());

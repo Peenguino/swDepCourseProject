@@ -1,0 +1,75 @@
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:39: warning: No term in this quantified expression can serve as an SMT trigger for k: it is used only in arithmetic, comparisons or logical operations, so the solver may not use the quantifier, or may instantiate it without end; consider stating the property with a model function or pure method
+      @   requires (\forall int k; 1 <= k && k <= values.length;
+                    ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:48: warning: No term in this quantified expression can serve as an SMT trigger for k: it is used only in arithmetic, comparisons or logical operations, so the solver may not use the quantifier, or may instantiate it without end; consider stating the property with a model function or pure method
+      @   requires (\exists int k; 1 <= k && k <= values.length;
+                    ^
+Proving methods in org.apache.commons.imaging.internal.SafeOperations
+Starting proof of org.apache.commons.imaging.internal.SafeOperations.SafeOperations() with prover z3-5.1.0
+Method assertions are validated [0.08 secs]
+Completed proof of org.apache.commons.imaging.internal.SafeOperations.SafeOperations() with prover z3-5.1.0 - no warnings [0.19 secs]
+Starting proof of org.apache.commons.imaging.internal.SafeOperations.add(int@Nullable...) with prover z3-5.1.0
+Method assertions are INVALID
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58: verify: The prover cannot establish an assertion (Postcondition: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:42:) in method add
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+        ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:42: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58:
+      @   ensures \result == (\sum int j; 0 <= j && j < values.length; (long) values[j]);
+          ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:42: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @   ensures \result == (\sum int j; 0 <= j && j < values.length; (long) values[j]);
+                              ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58: verify: Associated method exit
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+        ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:42: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @   ensures \result == (\sum int j; 0 <= j && j < values.length; (long) values[j]);
+                              ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58: verify: Associated method exit
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+        ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:40: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @               Integer.MIN_VALUE <= (\sum int j; 0 <= j && j < k; (long) values[j])
+                                            ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:41: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @            && (\sum int j; 0 <= j && j < k; (long) values[j]) <= Integer.MAX_VALUE);
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:41: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @            && (\sum int j; 0 <= j && j < k; (long) values[j]) <= Integer.MAX_VALUE);
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:40: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @               Integer.MIN_VALUE <= (\sum int j; 0 <= j && j < k; (long) values[j])
+                                            ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:50: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @            || (\sum int j; 0 <= j && j < k; (long) values[j]) > Integer.MAX_VALUE);
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:50: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @            || (\sum int j; 0 <= j && j < k; (long) values[j]) > Integer.MAX_VALUE);
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:49: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @               (\sum int j; 0 <= j && j < k; (long) values[j]) < Integer.MIN_VALUE
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:49: verify: The prover cannot establish an assertion (ArithmeticCastRange) in method add
+      @               (\sum int j; 0 <= j && j < k; (long) values[j]) < Integer.MIN_VALUE
+                       ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58: verify: The prover cannot establish an assertion (Postcondition: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:46:) in method add
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+        ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:46: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:58:
+      @ also public exceptional_behavior
+                    ^
+Completed proof of org.apache.commons.imaging.internal.SafeOperations.add(int@Nullable...) with prover z3-5.1.0 - with warnings [6.97 secs]
+Completed proving methods in org.apache.commons.imaging.internal.SafeOperations [7.16 secs]
+Summary:
+  Valid:        1
+  Invalid:      1
+  Infeasible:   0
+  Timeout:      0
+  Error:        0
+  Skipped:      0
+ TOTAL METHODS: 2
+ Classes:       0 proved of 1
+ DURATION:          7.3 secs
+
+2 warnings
+16 verification failures

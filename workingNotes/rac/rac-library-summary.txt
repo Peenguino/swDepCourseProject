@@ -1,0 +1,53 @@
+[RN-01]: 0 violation(s)
+[RN-02]: 0 violation(s)
+[RN-03]: 2 violation(s)  [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int)] 
+[RN-04]: 0 violation(s)
+[RN-05]: 5 violation(s)  [JML precondition is false] [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean), returning to org.apache.commons.imaging.common.RationalNumber.negate()] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.negate() (for result type)] 
+[RN-06]: 5 violation(s)  [JML precondition is false] [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean), returning to org.apache.commons.imaging.common.RationalNumber.negate()] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.negate() (for result type)] 
+[RN-07]: 0 violation(s)
+[RN-08]: 0 violation(s)
+[RN-09]: 0 violation(s)
+[RN-10]: 2 violation(s)  [JML argument to numeric cast is out of range of the target type] [JML postcondition is false] 
+[RN-11]: 2 violation(s)  [JML precondition is false] [JML argument to numeric cast is out of range of the target type] 
+[RN-12]: 0 violation(s)
+[RN-13]: 0 violation(s)
+[RN-14]: 0 violation(s)
+[RN-15]: 11 violation(s)  [JML precondition is false] [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int), returning to org.apache.commons.imaging.common.RationalNumber.valueOf(double)] [JML invariant is false on entering method (Caller: org.apache.commons.imaging.common.RationalNumber.valueOf(double), Callee: org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double))] [JML assumed invariant is false on entering method org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double) (parameter rationalNumber)] [JML invariant is false on entering method (Caller: org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double), Callee: org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double))] [JML assumed invariant is false on entering method org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double) (parameter rationalNumber)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double), returning to org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double), returning to org.apache.commons.imaging.common.RationalNumber.valueOf(double)] [JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.valueOf(double) (for result type)] 
+[RN-16]: 1 violation(s)  [JML result of numeric operation is out of range of the target type] 
+[AL-01]: 0 violation(s)
+[AL-02]: 0 violation(s)
+[AL-03]: 0 violation(s)
+[AL-04]: 0 violation(s)
+[AL-05]: 0 violation(s)
+[AL-06]: 0 violation(s)
+[AL-07]: 0 violation(s)
+[AL-08]: 0 violation(s)
+[AL-09]: 1 violation(s)  [JML precondition is false] 
+[AL-10]: 0 violation(s)
+[AL-11]: 0 violation(s)
+[AL-12]: 0 violation(s)
+[AL-13]: 0 violation(s)
+[AL-14]: 0 violation(s)
+[AL-15]: 0 violation(s)
+[SO-01]: 0 violation(s)
+[SO-02]: 0 violation(s)
+[SO-03]: 2 violation(s)  [JML signals condition is false] [JML unexpected exception for the signals_only clause: java.lang.ArithmeticException] 
+[SO-04]: 2 violation(s)  [JML signals condition is false] [JML unexpected exception for the signals_only clause: java.lang.ArithmeticException] 
+[SO-05]: 2 violation(s)  [JML signals condition is false] [JML unexpected exception for the signals_only clause: java.lang.ArithmeticException] 
+[SO-06]: 0 violation(s)
+[SO-07]: 0 violation(s)
+[SP-01]: 0 violation(s)
+[SP-02]: 0 violation(s)
+[SP-03]: 0 violation(s)
+[SP-04]: 1 violation(s)  [JML invariant is false on leaving method org.apache.commons.imaging.palette.SimplePalette.SimplePalette(int @org.jmlspecs.annotation.Nullable [])] 
+[SP-05]: 1 violation(s)  [JML precondition is false] 
+[SP-06]: 1 violation(s)  [JML precondition is false] 
+[PD-01]: 0 violation(s)
+[PD-02]: 0 violation(s)
+[PD-03]: 0 violation(s)
+[PD-04]: 0 violation(s)
+[PD-05]: 1 violation(s)  [JML precondition is false] 
+[PD-06]: 1 violation(s)  [JML precondition is false] 
+[PD-07]: 8 violation(s)  [JML precondition is false] [JML precondition is false] [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int), returning to org.apache.commons.imaging.PixelDensity.createFromPixelsPerInch(double,double)] [JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.createFromPixelsPerInch(double,double) (for result type)] [JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawHorizontalDensity()] [JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawVerticalDensity()] 
+[PD-08]: 9 violation(s)  [JML precondition is false] [JML precondition is false] [JML precondition is false] [JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int)] [JML assumed invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int), returning to org.apache.commons.imaging.PixelDensity.createFromPixelsPerMetre(double,double)] [JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.createFromPixelsPerMetre(double,double) (for result type)] [JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawHorizontalDensity()] [JML postcondition is false] [JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawVerticalDensity()] 
+=== END: 52 scenarios, 18 ended with a Java exception

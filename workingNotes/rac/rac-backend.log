@@ -1,0 +1,1466 @@
+BackendRacDriver - OpenJML RAC, Lab 5 (storage: temporary folder under target/)
+
+=== [IA-01] new ImageAsset(valid values) + getters
+    expected: OK (timestamps null until persisted)
+    -> result: ImageAsset(title="Tramonto", 2x3, createdAt null, updatedAt null)
+
+=== [IA-02] onCreate() then onUpdate()  (JPA @PrePersist / @PreUpdate)
+    expected: L of ESC (Instant.now unspecified): no violation expected at runtime
+    -> result: ImageAsset(title="Tramonto", 2x3, createdAt set, updatedAt set)
+
+=== [IA-03] onUpdate() on a never persisted entity
+    expected: CALLER: precondition createdAt != null
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:103: verify: JML precondition is false
+    /*@ normal_behavior
+        ^
+    -> result: ImageAsset(title="Tramonto", 2x3, createdAt null, updatedAt set)
+
+=== [IA-04] new ImageAsset(title of 121 chars)
+    expected: CALLER (hypothesis): the constructor does not check @Size, only the controller does
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:69: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:79: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.ImageAsset(java.util.UUID,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,int,long)
+    public ImageAsset(UUID id, String title, String description, String originalFilename,
+           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:79:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: ImageAsset(title="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 2x3, createdAt null, updatedAt null)
+
+=== [IA-05] new ImageAsset(width 0)
+    expected: CALLER: precondition width > 0, invariant broken
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:69: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:79: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.ImageAsset(java.util.UUID,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,int,long)
+    public ImageAsset(UUID id, String title, String description, String originalFilename,
+           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:79:
+    //@ public invariant width > 0 && height > 0;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant width > 0 && height > 0;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant width > 0 && height > 0;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant width > 0 && height > 0;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant width > 0 && height > 0;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:61: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant width > 0 && height > 0;
+               ^
+    -> result: ImageAsset(title="Tramonto", 0x3, createdAt null, updatedAt null)
+
+=== [IA-06] protected ImageAsset()  (the constructor JPA uses)
+    expected: B by design (ESC NullField): non-null fields and invariants violated, required by JPA
+Runtime exception while evaluating postconditions - postconditions are undefined in JML
+java.lang.NullPointerException: Cannot invoke "String.length()" because "this.title" is null
+	at it.course.imaging.image.ImageAsset.JML$INV$$1558(ImageAsset.java:56)
+	at it.course.imaging.image.ImageAsset.<init>(ImageAsset.java:56)
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:486)
+	at BackendRacDriver.lambda$imageAsset$5(BackendRacDriver.java:241)
+	at BackendRacDriver.scenario(BackendRacDriver.java:58)
+	at BackendRacDriver.imageAsset(BackendRacDriver.java:236)
+	at BackendRacDriver.main(BackendRacDriver.java:206)
+    -> result: instance created
+
+=== [IA-07] setTitle(121 chars)
+    expected: CALLER: precondition title.length() <= 120, invariant broken
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:127: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:132: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.setTitle(java.lang.String)
+    public void setTitle(String title) {
+                ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:132:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: ImageAsset(title="yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", 2x3, createdAt null, updatedAt null)
+
+=== [IA-08] setDescription(null)
+    expected: CALLER: parameter non_null by default (update() maps a null description to "")
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:143: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:149: verify: JML assignment of null to a non_null variable
+        this.description = description;
+                         ^
+Runtime exception while evaluating postconditions - postconditions are undefined in JML
+java.lang.NullPointerException: Cannot invoke "String.length()" because "this.description" is null
+	at it.course.imaging.image.ImageAsset.JML$INV$$1606(ImageAsset.java:57)
+	at it.course.imaging.image.ImageAsset.setDescription(ImageAsset.java:57)
+	at BackendRacDriver.lambda$imageAsset$7(BackendRacDriver.java:253)
+	at BackendRacDriver.scenario(BackendRacDriver.java:58)
+	at BackendRacDriver.imageAsset(BackendRacDriver.java:249)
+	at BackendRacDriver.main(BackendRacDriver.java:206)
+Runtime exception while evaluating preconditions - preconditions are undefined in JML
+java.lang.NullPointerException: Cannot invoke "String.length()" because "this.description" is null
+	at it.course.imaging.image.ImageAsset.JML$INV$$1606(ImageAsset.java:57)
+	at it.course.imaging.image.ImageAsset.getDescription(ImageAsset.java:57)
+	at BackendRacDriver.lambda$imageAsset$7(BackendRacDriver.java:254)
+	at BackendRacDriver.scenario(BackendRacDriver.java:58)
+	at BackendRacDriver.imageAsset(BackendRacDriver.java:249)
+	at BackendRacDriver.main(BackendRacDriver.java:206)
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:24: verify: JML non-null field is null
+    private /*@ spec_public @*/ String description;
+                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:139: verify: JML null return value from method getDescription
+    public /*@ spec_pure @*/ String getDescription() {
+                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:139: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:139:
+    public /*@ spec_pure @*/ String getDescription() {
+                                    ^
+    -> result: description = null
+
+=== [IS-01] new ImageService(repository, storage)
+    expected: OK
+    -> result: service created
+
+=== [IS-02] new ImageService(null, storage)
+    expected: CALLER: precondition repository != null, invariant
+backend/src/main/java/it/course/imaging/image/ImageService.java:56: verify: JML precondition is false
+    /*@ public behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:62: verify: JML assignment of null to a non_null variable
+        this.repository = repository;
+                        ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:61: verify: JML invariant is false on leaving method it.course.imaging.image.ImageService.ImageService(it.course.imaging.image.ImageAssetRepository,java.lang.String)
+    public ImageService(ImageAssetRepository repository, @Value("${app.storage-dir}") String storageDir) {
+           ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:54: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:61:
+    //@ public invariant repository != null && storageDir != null;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:38: verify: JML non-null field is null
+    private final /*@ spec_public @*/ ImageAssetRepository repository;
+                                                           ^
+    -> result: service created
+
+=== [IS-03] new ImageService(repository, "bad\0path")
+    expected: OK: InvalidPathException is allowed by signals_only RuntimeException
+backend/src/main/java/it/course/imaging/image/ImageService.java:61: verify: JML invariant is false on leaving method it.course.imaging.image.ImageService.ImageService(it.course.imaging.image.ImageAssetRepository,java.lang.String)
+    public ImageService(ImageAssetRepository repository, @Value("${app.storage-dir}") String storageDir) {
+           ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:54: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:61:
+    //@ public invariant repository != null && storageDir != null;
+               ^
+    -> Java exception: java.nio.file.InvalidPathException: Nul character not allowed: bad path
+
+=== [IS-04] upload(valid PNG, "  Tramonto  ", "  in montagna  ")
+    expected: OK: title/description trimmed, width*height <= MAX_PIXELS
+    -> result: ImageResponse(title="Tramonto", description="in montagna", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-05] upload(valid PNG, original filename of 300 chars)
+    expected: OK: filename truncated to 255
+    -> result: ImageResponse(title="Lungo", description="", 2x3, 81 bytes, originalFilename length 255, createdAt set)
+
+=== [IS-06] upload(empty file)
+    expected: OK: ResponseStatusException 400
+    -> Java exception: ResponseStatusException 400 "Seleziona un'immagine"
+
+=== [IS-07] upload(random bytes)
+    expected: OK: ResponseStatusException 400 (unknown format)
+    -> Java exception: ResponseStatusException 400 "Formato non supportato"
+
+=== [IS-08] upload(PNG signature + garbage)
+    expected: OK: ResponseStatusException 400 (unreadable metadata)
+    -> Java exception: ResponseStatusException 400 "Immagine non valida o non supportata"
+
+=== [IS-09] upload(PNG header declaring 10000x5000)
+    expected: OK: ResponseStatusException 400 (> 40M pixels)
+    -> Java exception: ResponseStatusException 400 "Immagine troppo grande"
+
+=== [IS-10] upload(valid PNG, title "   ")
+    expected: CALLER: precondition isNotBlank(title); the blank title would also break the postcondition
+backend/src/main/java/it/course/imaging/image/ImageService.java:90: verify: JML precondition is false
+    /*@ public behavior
+               ^
+    -> result: ImageResponse(title="", description="", 2x3, 81 bytes, originalFilename length 9, createdAt set)
+
+=== [IS-11] upload(valid PNG, title of 121 chars)
+    expected: CALLER: precondition title.length() <= 120
+backend/src/main/java/it/course/imaging/image/ImageService.java:90: verify: JML precondition is false
+    /*@ public behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:141: verify: JML precondition is false
+        ImageAsset asset = new ImageAsset(
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:79: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:141:
+    public ImageAsset(UUID id, String title, String description, String originalFilename,
+           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:69: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:79: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.ImageAsset(java.util.UUID,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,int,long)
+    public ImageAsset(UUID id, String title, String description, String originalFilename,
+           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:79:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:141: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.ImageAsset(java.util.UUID,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,int,int,long), returning to it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)
+        ImageAsset asset = new ImageAsset(
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:141:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:146: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String), Callee: org.springframework.data.repository.CrudRepository.<S>save(S))
+            return ImageResponse.from(repository.save(asset));
+                                                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:146:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:98: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.onCreate()
+    void onCreate() {
+         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:98:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:98: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.onCreate()
+    void onCreate() {
+         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:98:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:146: verify: JML assumed invariant is false on leaving method org.springframework.data.repository.CrudRepository.<S>save(S), returning to it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)
+            return ImageResponse.from(repository.save(asset));
+                                                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:146:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:146: verify: JML assumed invariant is false on leaving method org.springframework.data.repository.CrudRepository.<S>save(S), returning to it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)
+            return ImageResponse.from(repository.save(asset));
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:146:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:146: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String), Callee: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset))
+            return ImageResponse.from(repository.save(asset));
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:146:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:20: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset) (parameter asset)
+    static ImageResponse from(ImageAsset asset) {
+                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:20:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getId())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getId(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getTitle())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getTitle(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getDescription())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:139: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getDescription()
+    public /*@ spec_pure @*/ String getDescription() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:139:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getDescription(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getOriginalFilename())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:155: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getOriginalFilename()
+    public /*@ spec_pure @*/ String getOriginalFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:155:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getOriginalFilename(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getFormat())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:169: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getFormat()
+    public /*@ spec_pure @*/ String getFormat() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:169:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getFormat(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getMediaType())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:176: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getMediaType()
+    public /*@ spec_pure @*/ String getMediaType() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:176:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getMediaType(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getWidth())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getWidth(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getHeight())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getHeight(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getSizeBytes())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:197: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getSizeBytes()
+    public /*@ spec_pure @*/ long getSizeBytes() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:197:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getSizeBytes(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getCreatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getCreatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getUpdatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getUpdatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:146: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), returning to it.course.imaging.image.ImageService.upload(org.springframework.web.multipart.MultipartFile,java.lang.String,java.lang.String)
+            return ImageResponse.from(repository.save(asset));
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:146:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: ImageResponse(title="ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt", description="", 2x3, 81 bytes, originalFilename length 8, createdAt set)
+
+=== [IS-12] upload(valid PNG) with the repository failing on save
+    expected: OK: RuntimeException propagated and the stored file deleted (deleteQuietly)
+    -> result: java.lang.IllegalStateException: simulated database failure; stored files before/after: 4/4
+
+=== [IS-13] findAll()
+    expected: OK (non-null list)
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:20: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset) (parameter asset)
+    static ImageResponse from(ImageAsset asset) {
+                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:20:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getId())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getId(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getTitle())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getTitle(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getDescription())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:139: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getDescription()
+    public /*@ spec_pure @*/ String getDescription() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:139:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getDescription(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getOriginalFilename())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:155: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getOriginalFilename()
+    public /*@ spec_pure @*/ String getOriginalFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:155:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getOriginalFilename(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getFormat())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:169: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getFormat()
+    public /*@ spec_pure @*/ String getFormat() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:169:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getFormat(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getMediaType())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:176: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getMediaType()
+    public /*@ spec_pure @*/ String getMediaType() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:176:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getMediaType(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getWidth())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getWidth(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getHeight())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getHeight(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getSizeBytes())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:197: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getSizeBytes()
+    public /*@ spec_pure @*/ long getSizeBytes() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:197:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getSizeBytes(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getCreatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getCreatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getUpdatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getUpdatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: 4 images
+
+=== [IS-14] findById(existing id)
+    expected: OK, including the RAC-only clause \result.id().equals(id)
+    -> result: ImageResponse(title="Tramonto", description="in montagna", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-15] findById(unknown id)
+    expected: OK: ResponseStatusException 404
+    -> Java exception: ResponseStatusException 404 "Immagine non trovata"
+
+=== [IS-16] findById(id of an entity never persisted: timestamps null)
+    expected: S fixed after ESC (ImageResponse timestamps nullable): no violation expected
+    -> result: ImageResponse(title="Mai salvato", description="Descrizione", 2x3, 4 bytes, originalFilename length 12, createdAt null)
+
+=== [IS-17] findById(id) with a buggy repository returning another row
+    expected: violation of the RAC-only clause \result.getId().equals(id) (getAsset) and \result.id().equals(id)
+backend/src/main/java/it/course/imaging/image/ImageService.java:224: verify: JML postcondition is false
+    private ImageAsset getAsset(UUID id) {
+                       ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:223: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:224:
+    //+RAC@ ensures \result.getId().equals(id); // UUID.equals has no JML spec: checked at runtime (RAC) only
+            ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:87: verify: JML postcondition is false
+        return ImageResponse.from(getAsset(id));
+                                          ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:223: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:87:
+    //+RAC@ ensures \result.getId().equals(id); // UUID.equals has no JML spec: checked at runtime (RAC) only
+            ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:86: verify: JML postcondition is false
+    public ImageResponse findById(UUID id) {
+                         ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:85: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:86:
+    //+RAC@ ensures \result.id().equals(id); // UUID.equals has no JML spec: checked at runtime (RAC) only
+            ^
+    -> result: ImageResponse(title="Tramonto", description="in montagna", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-18] update(id, ("  Nuovo  ", null))
+    expected: OK: title trimmed, null description -> ""
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:6: verify: JML precondition is false
+public record UpdateImageRequest(
+       ^
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:8: verify: JML non-null field is null
+        @Size(max = 1000) String description) {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: JML null return value from method description(), checked in caller update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:169:
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                                ^
+    -> result: ImageResponse(title="Nuovo", description="", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-19] update(id, ("Nuovo", "  testo  "))
+    expected: OK: description trimmed
+    -> result: ImageResponse(title="Nuovo", description="testo", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-20] update(unknown id, ...)
+    expected: OK: ResponseStatusException 404
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:6: verify: JML precondition is false
+public record UpdateImageRequest(
+       ^
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:8: verify: JML non-null field is null
+        @Size(max = 1000) String description) {
+                                 ^
+    -> Java exception: ResponseStatusException 404 "Immagine non trovata"
+
+=== [IS-21] update(id, ("   ", null))
+    expected: CALLER: precondition isNotBlank(request.title())
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:6: verify: JML precondition is false
+public record UpdateImageRequest(
+       ^
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:8: verify: JML non-null field is null
+        @Size(max = 1000) String description) {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:153: verify: JML precondition is false
+    /*@ public behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: JML null return value from method description(), checked in caller update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:169:
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                                ^
+    -> result: ImageResponse(title="", description="", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-22] update(id, (title of 121 chars, null))
+    expected: CALLER: precondition title.length() <= 120 (then setTitle's precondition and the invariant)
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:6: verify: JML precondition is false
+public record UpdateImageRequest(
+       ^
+backend/src/main/java/it/course/imaging/image/UpdateImageRequest.java:8: verify: JML non-null field is null
+        @Size(max = 1000) String description) {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:153: verify: JML precondition is false
+    /*@ public behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:168: verify: JML precondition is false
+        asset.setTitle(request.title().trim());
+                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:132: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:168:
+    public void setTitle(String title) {
+                ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:127: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:132: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.setTitle(java.lang.String)
+    public void setTitle(String title) {
+                ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:132:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:168: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.setTitle(java.lang.String), returning to it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        asset.setTitle(request.title().trim());
+                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:168:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: JML null return value from method description(), checked in caller update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:169:
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                                                ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest), Callee: it.course.imaging.image.ImageAsset.setDescription(java.lang.String))
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                            ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:169:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:148: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.setDescription(java.lang.String)
+    public void setDescription(String description) {
+                ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:148:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:148: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.setDescription(java.lang.String)
+    public void setDescription(String description) {
+                ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:148:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:169: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.setDescription(java.lang.String), returning to it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        asset.setDescription(request.description() == null ? "" : request.description().trim());
+                            ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:169:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:170: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest), Callee: org.springframework.data.repository.CrudRepository.<S>save(S))
+        return ImageResponse.from(repository.save(asset));
+                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:170:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:109: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.onUpdate()
+    void onUpdate() {
+         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:109:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:109: verify: JML invariant is false on leaving method it.course.imaging.image.ImageAsset.onUpdate()
+    void onUpdate() {
+         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:109:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:170: verify: JML assumed invariant is false on leaving method org.springframework.data.repository.CrudRepository.<S>save(S), returning to it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        return ImageResponse.from(repository.save(asset));
+                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:170:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:170: verify: JML assumed invariant is false on leaving method org.springframework.data.repository.CrudRepository.<S>save(S), returning to it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        return ImageResponse.from(repository.save(asset));
+                                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:170:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:170: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest), Callee: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset))
+        return ImageResponse.from(repository.save(asset));
+                                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:170:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:20: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset) (parameter asset)
+    static ImageResponse from(ImageAsset asset) {
+                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:20:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getId())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getId(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                           ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getTitle())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getTitle(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                             ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getDescription())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:139: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getDescription()
+    public /*@ spec_pure @*/ String getDescription() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:139:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getDescription(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getOriginalFilename())
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:155: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getOriginalFilename()
+    public /*@ spec_pure @*/ String getOriginalFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:155:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:22: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getOriginalFilename(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getId(), asset.getTitle(), asset.getDescription(), asset.getOriginalFilename(),
+                                                                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:22:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getFormat())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:169: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getFormat()
+    public /*@ spec_pure @*/ String getFormat() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:169:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getFormat(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getMediaType())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:176: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getMediaType()
+    public /*@ spec_pure @*/ String getMediaType() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:176:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getMediaType(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                     ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getWidth())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:183: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getWidth()
+    public /*@ spec_pure @*/ int getWidth() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:183:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getWidth(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getHeight())
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:190: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getHeight()
+    public /*@ spec_pure @*/ int getHeight() {
+                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:23: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getHeight(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getFormat(), asset.getMediaType(), asset.getWidth(), asset.getHeight(),
+                                                                                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:23:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getSizeBytes())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:197: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getSizeBytes()
+    public /*@ spec_pure @*/ long getSizeBytes() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:197:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getSizeBytes(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getCreatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:204: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getCreatedAt()
+    public /*@ spec_pure nullable @*/ Instant getCreatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getCreatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                        ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), Callee: it.course.imaging.image.ImageAsset.getUpdatedAt())
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:211: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getUpdatedAt()
+    public /*@ spec_pure nullable @*/ Instant getUpdatedAt() {
+                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:211:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageResponse.java:24: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getUpdatedAt(), returning to it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset)
+                asset.getSizeBytes(), asset.getCreatedAt(), asset.getUpdatedAt());
+                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageResponse.java:24:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:170: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageResponse.from(it.course.imaging.image.ImageAsset), returning to it.course.imaging.image.ImageService.update(java.util.UUID,it.course.imaging.image.UpdateImageRequest)
+        return ImageResponse.from(repository.save(asset));
+                                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:170:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: ImageResponse(title="uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu", description="", 2x3, 81 bytes, originalFilename length 12, createdAt set)
+
+=== [IS-23] content(id)
+    expected: OK: sizeBytes > 0
+backend/src/main/java/it/course/imaging/image/ImageService.java:225: verify: JML assumed invariant is false on leaving method java.util.Optional.<X>orElseThrow(java.util.function.Supplier<? extends X>), returning to it.course.imaging.image.ImageService.getAsset(java.util.UUID)
+        return repository.findById(id).orElseThrow(
+                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:225:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:224: verify: JML invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID) (for result type)
+    private ImageAsset getAsset(UUID id) {
+                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:224:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:189: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID), returning to it.course.imaging.image.ImageService.content(java.util.UUID)
+        ImageAsset asset = getAsset(id);
+                                   ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:189:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:190: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.content(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getStorageFilename())
+        Resource resource = new FileSystemResource(storageDir.resolve(asset.getStorageFilename()));
+                                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:162: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getStorageFilename()
+    public /*@ spec_pure @*/ String getStorageFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:162:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:190: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getStorageFilename(), returning to it.course.imaging.image.ImageService.content(java.util.UUID)
+        Resource resource = new FileSystemResource(storageDir.resolve(asset.getStorageFilename()));
+                                                                                              ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:190:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.content(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getOriginalFilename())
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                   ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:155: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getOriginalFilename()
+    public /*@ spec_pure @*/ String getOriginalFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:155:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getOriginalFilename(), returning to it.course.imaging.image.ImageService.content(java.util.UUID)
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                   ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.content(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getMediaType())
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:176: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getMediaType()
+    public /*@ spec_pure @*/ String getMediaType() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:176:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getMediaType(), returning to it.course.imaging.image.ImageService.content(java.util.UUID)
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.content(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getSizeBytes())
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                                                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:197: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getSizeBytes()
+    public /*@ spec_pure @*/ long getSizeBytes() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:197:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:194: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getSizeBytes(), returning to it.course.imaging.image.ImageService.content(java.util.UUID)
+        return new ImageContent(resource, asset.getOriginalFilename(), asset.getMediaType(), asset.getSizeBytes());
+                                                                                                               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:194:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: tramonto.png, image/png, 81 bytes
+
+=== [IS-24] content(id) with the file missing on disk
+    expected: OK: ResponseStatusException 500
+    -> Java exception: ResponseStatusException 500 "File non disponibile"
+
+=== [IS-25] convertToPng(id of a PNG)
+    expected: L of ESC (writeImageToBytes, endsWith unspecified): no violation expected
+backend/src/main/java/it/course/imaging/image/ImageService.java:225: verify: JML assumed invariant is false on leaving method java.util.Optional.<X>orElseThrow(java.util.function.Supplier<? extends X>), returning to it.course.imaging.image.ImageService.getAsset(java.util.UUID)
+        return repository.findById(id).orElseThrow(
+                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:225:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:224: verify: JML invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID) (for result type)
+    private ImageAsset getAsset(UUID id) {
+                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:224:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:204: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID), returning to it.course.imaging.image.ImageService.convertToPng(java.util.UUID)
+        ImageAsset asset = getAsset(id);
+                                   ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:204:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:206: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.convertToPng(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getStorageFilename())
+            byte[] input = Files.readAllBytes(storageDir.resolve(asset.getStorageFilename()));
+                                                                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:206:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:162: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getStorageFilename()
+    public /*@ spec_pure @*/ String getStorageFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:162:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:206: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getStorageFilename(), returning to it.course.imaging.image.ImageService.convertToPng(java.util.UUID)
+            byte[] input = Files.readAllBytes(storageDir.resolve(asset.getStorageFilename()));
+                                                                                         ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:206:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:209: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.convertToPng(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getTitle())
+            return new PngImage(output, asset.getTitle() + ".png");
+                                                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:209:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:123: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getTitle()
+    public /*@ spec_pure @*/ String getTitle() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:123:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:209: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getTitle(), returning to it.course.imaging.image.ImageService.convertToPng(java.util.UUID)
+            return new PngImage(output, asset.getTitle() + ".png");
+                                                      ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:209:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: PngImage[bytes=81 bytes, filename=uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.png]
+
+=== [IS-26] convertToPng(id of a file with garbage bytes)
+    expected: OK: ResponseStatusException 422
+    -> Java exception: ResponseStatusException 422 "Questo formato non può essere decodificato"
+
+=== [IS-27] convertToPng(id) with the file missing on disk
+    expected: OK: ResponseStatusException 500 (IOException)
+backend/src/main/java/it/course/imaging/image/ImageService.java:206: verify: JML signals condition is false
+            byte[] input = Files.readAllBytes(storageDir.resolve(asset.getStorageFilename()));
+                                             ^
+$OPENJML_HOME/specs/java/nio/file/Files.jml:169: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:206:
+    //@ public normal_behavior
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:206: verify: JML unexpected exception for the signals_only clause: java.nio.file.NoSuchFileException
+            byte[] input = Files.readAllBytes(storageDir.resolve(asset.getStorageFilename()));
+                                             ^
+$OPENJML_HOME/specs/java/nio/file/Files.jml:172: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:206:
+    public static byte[] readAllBytes(Path path) throws IOException;
+                         ^
+    -> Java exception: ResponseStatusException 500 "Conversione non riuscita"
+
+=== [IS-28] convertToPng(id of a PNG header declaring 20000x20000 pixels)
+    expected: hypothesis: AllocationRequestException (ImagingRuntimeException) is not caught -> generic 500; signals_only RuntimeException admits it, so no violation (spec too weak to see it)
+    -> Java exception: ResponseStatusException 422 "Questo formato non può essere decodificato"
+
+=== [IS-29] delete(id)
+    expected: OK: row and stored file removed
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:162: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getStorageFilename()
+    public /*@ spec_pure @*/ String getStorageFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:162:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:225: verify: JML assumed invariant is false on leaving method java.util.Optional.<X>orElseThrow(java.util.function.Supplier<? extends X>), returning to it.course.imaging.image.ImageService.getAsset(java.util.UUID)
+        return repository.findById(id).orElseThrow(
+                                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:225:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:224: verify: JML invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID) (for result type)
+    private ImageAsset getAsset(UUID id) {
+                       ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:224:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:178: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageService.getAsset(java.util.UUID), returning to it.course.imaging.image.ImageService.delete(java.util.UUID)
+        ImageAsset asset = getAsset(id);
+                                   ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:178:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:179: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.delete(java.util.UUID), Callee: org.springframework.data.repository.CrudRepository.delete(T))
+        repository.delete(asset);
+                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:179:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:179: verify: JML assumed invariant is false on leaving method org.springframework.data.repository.CrudRepository.delete(T), returning to it.course.imaging.image.ImageService.delete(java.util.UUID)
+        repository.delete(asset);
+                          ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:179:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:180: verify: JML invariant is false on entering method (Caller: it.course.imaging.image.ImageService.delete(java.util.UUID), Callee: it.course.imaging.image.ImageAsset.getStorageFilename())
+        deleteQuietly(storageDir.resolve(asset.getStorageFilename()));
+                                                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:180:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:162: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getStorageFilename()
+    public /*@ spec_pure @*/ String getStorageFilename() {
+                                    ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:162:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageService.java:180: verify: JML assumed invariant is false on leaving method it.course.imaging.image.ImageAsset.getStorageFilename(), returning to it.course.imaging.image.ImageService.delete(java.util.UUID)
+        deleteQuietly(storageDir.resolve(asset.getStorageFilename()));
+                                                                 ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageService.java:180:
+    //@ public invariant title.length() <= 120;
+               ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:116: verify: JML assumed invariant is false on entering method it.course.imaging.image.ImageAsset.getId()
+    public /*@ spec_pure @*/ UUID getId() {
+                                  ^
+backend/src/main/java/it/course/imaging/image/ImageAsset.java:56: verify: Associated declaration: backend/src/main/java/it/course/imaging/image/ImageAsset.java:116:
+    //@ public invariant title.length() <= 120;
+               ^
+    -> result: row present: false, file present: false
+
+=== [IS-30] delete(unknown id)
+    expected: OK: ResponseStatusException 404
+    -> Java exception: ResponseStatusException 404 "Immagine non trovata"
+
+=== END: 38 scenarios, 12 ended with a Java exception

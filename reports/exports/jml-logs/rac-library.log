@@ -1,0 +1,502 @@
+LibraryRacDriver - OpenJML RAC, Lab 5
+
+=== [RN-01] new RationalNumber(3, 4): doubleValue/intValue/longValue
+    expected: OK
+    -> result: 0.75 / 0 / 0
+
+=== [RN-02] new RationalNumber(-1, 2, true): unsigned wrap, intValue narrowing
+    expected: OK (numerator 0xFFFFFFFF; intValue wraps around as declared by code_java_math)
+    -> result: 4294967295/2 (unsigned), intValue=2147483647, longValue=2147483647
+
+=== [RN-03] new RationalNumber(1, 0)
+    expected: CALLER: precondition divisor != 0 is false (invariant divisor != 0 broken as a consequence)
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:227: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:231: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int)
+    public RationalNumber(final int numerator, final int divisor) {
+           ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:231:
+    //@ public invariant divisor != 0;
+               ^
+    -> result: 1/0 (signed)
+
+=== [RN-04] new RationalNumber(3, 4).negate()
+    expected: OK
+    -> result: -3/4 (signed)
+
+=== [RN-05] new RationalNumber(Integer.MIN_VALUE, 1).negate()
+    expected: B (hypothesis 1): -MIN_VALUE = 2^31 is out of the signed range -> precondition of the private constructor, invariant, postcondition
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369: verify: JML precondition is false
+        return new RationalNumber(-n, d, false);
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369:
+    private RationalNumber(final long numerator, final long divisor, final boolean unsignedType) {
+            ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:268: verify: JML precondition is false
+    /*@ private normal_behavior
+                ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean)
+    private RationalNumber(final long numerator, final long divisor, final boolean unsignedType) {
+            ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean), returning to org.apache.commons.imaging.common.RationalNumber.negate()
+        return new RationalNumber(-n, d, false);
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:347: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.negate() (for result type)
+    public RationalNumber negate() {
+                          ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:347:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+    -> result: 2147483648/1 (signed)
+
+=== [RN-06] new RationalNumber(1, Integer.MIN_VALUE, true).negate()
+    expected: B (hypothesis 2): unsigned divisor 2^31 is kept in a signed result -> invariant / private constructor precondition
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369: verify: JML precondition is false
+        return new RationalNumber(-n, d, false);
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369:
+    private RationalNumber(final long numerator, final long divisor, final boolean unsignedType) {
+            ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:268: verify: JML precondition is false
+    /*@ private normal_behavior
+                ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean)
+    private RationalNumber(final long numerator, final long divisor, final boolean unsignedType) {
+            ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:276:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(long,long,boolean), returning to org.apache.commons.imaging.common.RationalNumber.negate()
+        return new RationalNumber(-n, d, false);
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:369:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:347: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.negate() (for result type)
+    public RationalNumber negate() {
+                          ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:217: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:347:
+    /*@ public invariant !unsignedType ==> Integer.MIN_VALUE <= numerator && numerator <= Integer.MAX_VALUE
+               ^
+    -> result: -1/2147483648 (signed)
+
+=== [RN-07] new RationalNumber(Integer.MIN_VALUE, 2, true).negate()
+    expected: OK (high bit set but reducible by gcd 2: third spec case)
+    -> result: -1073741824/1 (signed)
+
+=== [RN-08] new RationalNumber(-1, 1, true).negate()
+    expected: OK: NumberFormatException allowed by signals_only (ESC ExceptionList left unexplained: L to confirm)
+    -> Java exception: java.lang.NumberFormatException: Unsigned numerator is too large to negate 4294967295
+
+=== [RN-09] factoryMethod(6, 4)
+    expected: OK (3/2)
+    -> result: 3/2 (signed)
+
+=== [RN-10] factoryMethod(Integer.MIN_VALUE, -1)
+    expected: B (hypothesis 3): n / gcd = 2^31, the (int) cast wraps to MIN_VALUE -> postcondition 'same value'
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:88: verify: JML argument to numeric cast is out of range of the target type
+        return new RationalNumber((int) n, (int) d);
+                                  ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:66: verify: JML postcondition is false
+    static RationalNumber factoryMethod(long n, long d) {
+                          ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:64: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:66:
+      @   ensures \result.numerator * d == n * \result.divisor; // same value n/d, possibly reduced
+          ^
+    -> result: -2147483648/1 (signed)
+
+=== [RN-11] factoryMethod(1L << 40, 3)
+    expected: CALLER (by design): truncation path deliberately unspecified -> precondition false
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:58: verify: JML precondition is false
+    /*@ normal_behavior
+        ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:88: verify: JML argument to numeric cast is out of range of the target type
+        return new RationalNumber((int) n, (int) d);
+                                  ^
+    -> result: 0/1 (signed)
+
+=== [RN-12] valueOf(0.75)
+    expected: OK
+    -> result: 3/4 (signed)
+
+=== [RN-13] valueOf(-2.5)
+    expected: OK (negative path goes through negate)
+    -> result: -5/2 (signed)
+
+=== [RN-14] valueOf(0) / valueOf(1e10) / valueOf(-1e10)
+    expected: OK (the three exact postconditions)
+    -> result: 0/1 (signed) | 2147483647/1 (signed) | -2147483647/1 (signed)
+
+=== [RN-15] valueOf(Double.NaN)
+    expected: B (hypothesis 4): builds new RationalNumber(1, 0) -> precondition divisor != 0 / invariant
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:159: verify: JML precondition is false
+                h = new RationalNumber(1, approx);
+                    ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:231: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:159:
+    public RationalNumber(final int numerator, final int divisor) {
+           ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:227: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:231: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int)
+    public RationalNumber(final int numerator, final int divisor) {
+           ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:231:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:159: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.RationalNumber(int,int), returning to org.apache.commons.imaging.common.RationalNumber.valueOf(double)
+                h = new RationalNumber(1, approx);
+                    ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:159:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:163: verify: JML invariant is false on entering method (Caller: org.apache.commons.imaging.common.RationalNumber.valueOf(double), Callee: org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double))
+        Option high = Option.factory(h, value);
+                                     ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:163:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:31: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double) (parameter rationalNumber)
+        public static Option factory(final RationalNumber rationalNumber, final double value) {
+                                                          ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:31:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:32: verify: JML invariant is false on entering method (Caller: org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double), Callee: org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double))
+            return new Option(rationalNumber, Math.abs(rationalNumber.doubleValue() - value));
+                              ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:32:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:39: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double) (parameter rationalNumber)
+        private Option(final RationalNumber rationalNumber, final double error) {
+                                            ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:39:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:32: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.Option.Option(org.apache.commons.imaging.common.RationalNumber,double), returning to org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double)
+            return new Option(rationalNumber, Math.abs(rationalNumber.doubleValue() - value));
+                              ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:32:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:163: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.Option.factory(org.apache.commons.imaging.common.RationalNumber,double), returning to org.apache.commons.imaging.common.RationalNumber.valueOf(double)
+        Option high = Option.factory(h, value);
+                                     ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:163:
+    //@ public invariant divisor != 0;
+               ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:123: verify: JML invariant is false on leaving method org.apache.commons.imaging.common.RationalNumber.valueOf(double) (for result type)
+    public static RationalNumber valueOf(double value) {
+                                 ^
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:211: verify: Associated declaration: src/main/java/org/apache/commons/imaging/common/RationalNumber.java:123:
+    //@ public invariant divisor != 0;
+               ^
+    -> result: 1/0 (signed)
+
+=== [RN-16] valueOf(1e-12)
+    expected: B (hypothesis 4): approx + 1 overflows -> negative divisor; no clause may catch it (spec too weak?)
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:158: verify: JML result of numeric operation is out of range of the target type
+                l = new RationalNumber(1, approx + 1);
+                                                 ^
+    -> result: 1/2147483647 (signed)
+
+=== [AL-01] check(100) / checkByteArray(100)
+    expected: OK
+    -> result: 100 / 100
+
+=== [AL-02] byteArray(10) / byteArray(10L) / intArray(10)
+    expected: OK (\fresh skipped by RAC)
+    -> result: byte[10] / byte[10] / int[10]
+
+=== [AL-03] check(1_073_741_825)  (LIMIT + 1)
+    expected: OK: AllocationRequestException (exceptional_behavior)
+    -> Java exception: org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 1,073,741,825
+
+=== [AL-04] check(-5)
+    expected: OK by spec: negative requests are accepted (root of the B on xxxArray)
+    -> result: -5
+
+=== [AL-05] check(Integer.MAX_VALUE, 8)
+    expected: L (ESC, Math.multiplyExact unspecified): overflow -> AllocationRequestException, no violation expected
+    -> Java exception: org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 17,179,869,176
+
+=== [AL-06] check(300_000_000, 4)
+    expected: OK: product 1.2e9 > LIMIT -> AllocationRequestException
+    -> Java exception: org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 300,000,000
+
+=== [AL-07] check(-1, 4)
+    expected: OK by spec (-4 is within [MIN_VALUE, LIMIT])
+    -> result: -1
+
+=== [AL-08] check(10L, 4) / check(1L << 40, 1)
+    expected: L (ESC, Math.toIntExact unspecified): first OK, second AllocationRequestException
+    -> result: 10 / org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 1,099,511,627,776
+
+=== [AL-09] byteArray(-1)
+    expected: CALLER: precondition 0 <= request is false, then NegativeArraySizeException
+src/main/java/org/apache/commons/imaging/common/Allocator.java:101: verify: JML precondition is false
+      @ also public exceptional_behavior
+                    ^
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [AL-10] byteArray(1L << 33) / intArray(268_435_457)
+    expected: OK: both exceed LIMIT -> AllocationRequestException before allocating
+    -> result: org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 8,589,934,592 / org.apache.commons.imaging.common.AllocationRequestException: Allocation limit 1,073,741,824 exceeded: 268,435,457
+
+=== [AL-11] charArray(-1)
+    expected: B (ESC PossiblyNegativeSize): unspecified method, NegativeArraySizeException not in the Javadoc
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [AL-12] shortArray(-1)
+    expected: B (ESC PossiblyNegativeSize): unspecified method, NegativeArraySizeException not in the Javadoc
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [AL-13] longArray(-1)
+    expected: B (ESC PossiblyNegativeSize): unspecified method, NegativeArraySizeException not in the Javadoc
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [AL-14] floatArray(-1)
+    expected: B (ESC PossiblyNegativeSize): unspecified method, NegativeArraySizeException not in the Javadoc
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [AL-15] doubleArray(-1)
+    expected: B (ESC PossiblyNegativeSize): unspecified method, NegativeArraySizeException not in the Javadoc
+    -> Java exception: java.lang.NegativeArraySizeException: -1
+
+=== [SO-01] add(1, 2, 3)
+    expected: OK (sum = 6)
+    -> result: 6
+
+=== [SO-02] add(Integer.MAX_VALUE, -1)
+    expected: OK
+    -> result: 2147483646
+
+=== [SO-03] add(Integer.MAX_VALUE, 1)
+    expected: OK by our spec (ArithmeticException); L: IntStream.jml does not declare it
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML signals condition is false
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:23: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      //@ public normal_behavior
+                 ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML unexpected exception for the signals_only clause: java.lang.ArithmeticException
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:26: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      public abstract int reduce(int n, java.util.function.IntBinaryOperator op);
+                          ^
+    -> Java exception: java.lang.ArithmeticException: integer overflow
+
+=== [SO-04] add(Integer.MAX_VALUE, 1, -1)
+    expected: ArithmeticException although the total fits: partial sum overflows (why the spec quantifies over prefixes)
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML signals condition is false
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:23: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      //@ public normal_behavior
+                 ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML unexpected exception for the signals_only clause: java.lang.ArithmeticException
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:26: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      public abstract int reduce(int n, java.util.function.IntBinaryOperator op);
+                          ^
+    -> Java exception: java.lang.ArithmeticException: integer overflow
+
+=== [SO-05] add(Integer.MIN_VALUE, -1)
+    expected: as SO-03 (negative overflow)
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML signals condition is false
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:23: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      //@ public normal_behavior
+                 ^
+src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77: verify: JML unexpected exception for the signals_only clause: java.lang.ArithmeticException
+        return Arrays.stream(values).reduce(0, (a, b) -> Math.addExact(a, b)); // lambda only to work around an OpenJML 21.0.29 RAC crash on method references
+                                           ^
+$OPENJML_HOME/specs/java/util/stream/IntStream.jml:26: verify: Associated declaration: src/main/java/org/apache/commons/imaging/internal/SafeOperations.java:77:
+      public abstract int reduce(int n, java.util.function.IntBinaryOperator op);
+                          ^
+    -> Java exception: java.lang.ArithmeticException: integer overflow
+
+=== [SO-06] add(5)
+    expected: OK: IllegalArgumentException (exceptional_behavior)
+    -> Java exception: java.lang.IllegalArgumentException: You must provide at least two elements to be added
+
+=== [SO-07] add((int[]) null)
+    expected: OK: IllegalArgumentException (nullable parameter)
+    -> Java exception: java.lang.IllegalArgumentException: You must provide at least two elements to be added
+
+=== [SP-01] new SimplePalette({10, 20, 30, 20}): length, getEntry(1), getPaletteIndex(20), getPaletteIndex(99)
+    expected: OK (index of the FIRST occurrence = 1, missing colour = -1; loop invariant checked at runtime)
+    -> result: 4, 20, 1, -1
+
+=== [SP-02] defensive copy: change the caller's array after construction
+    expected: OK (getEntry(0) still 10)
+    -> result: getEntry(0) = 10, caller array = [99, 20]
+
+=== [SP-03] new SimplePalette({})
+    expected: OK (empty palette: length 0, getPaletteIndex = -1)
+    -> result: 0, -1
+
+=== [SP-04] new SimplePalette(null)
+    expected: L (ESC ExceptionList, Objects.requireNonNull spec): NullPointerException, no violation expected
+src/main/java/org/apache/commons/imaging/palette/SimplePalette.java:45: verify: JML invariant is false on leaving method org.apache.commons.imaging.palette.SimplePalette.SimplePalette(int @org.jmlspecs.annotation.Nullable [])
+    public SimplePalette(final int /*@ nullable @*/ [] palette) {
+           ^
+src/main/java/org/apache/commons/imaging/palette/SimplePalette.java:29: verify: Associated declaration: src/main/java/org/apache/commons/imaging/palette/SimplePalette.java:45:
+    //@ public invariant palette != null;
+               ^
+    -> Java exception: java.lang.NullPointerException: palette
+
+=== [SP-05] getEntry(-1)
+    expected: CALLER: Palette precondition 0 <= index, then ArrayIndexOutOfBoundsException
+src/main/java/org/apache/commons/imaging/palette/SimplePalette.java:51: verify: JML precondition is false
+    /*@ also public normal_behavior
+                    ^
+    -> Java exception: java.lang.ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 4
+
+=== [SP-06] getEntry(4) on a 4-entry palette
+    expected: CALLER: precondition index < length()
+src/main/java/org/apache/commons/imaging/palette/SimplePalette.java:51: verify: JML precondition is false
+    /*@ also public normal_behavior
+                    ^
+    -> Java exception: java.lang.ArrayIndexOutOfBoundsException: Index 4 out of bounds for length 4
+
+=== [PD-01] createFromPixelsPerInch(300, 150): the six conversions
+    expected: OK
+    -> result: cm 118.11023622047244/59.05511811023622, in 300.0/150.0, m 11811.023622047243/5905.511811023622
+
+=== [PD-02] createFromPixelsPerCentimetre(100, 50): the six conversions
+    expected: OK
+    -> result: cm 100.0/50.0, in 254.0/127.0, m 10000.0/5000.0
+
+=== [PD-03] createFromPixelsPerMetre(10000, 5000): the six conversions
+    expected: OK
+    -> result: cm 100.0/50.0, in 254.0/127.0, m 10000.0/5000.0
+
+=== [PD-04] createUnitless(1, 1): raw getters and isUnitless
+    expected: OK
+    -> result: 1.0, 1.0, unitless=true
+
+=== [PD-05] createUnitless(1, 1).horizontalDensityInches()
+    expected: CALLER: precondition !isUnitless(); the code divides by unitLength == 0 (result Infinity)
+src/main/java/org/apache/commons/imaging/PixelDensity.java:164: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+    -> result: Infinity
+
+=== [PD-06] createUnitless(0, 0).verticalDensityMetres()
+    expected: CALLER: precondition !isUnitless(); 0/0 = NaN would also break ensures \result >= 0
+src/main/java/org/apache/commons/imaging/PixelDensity.java:296: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+    -> result: NaN
+
+=== [PD-07] createFromPixelsPerInch(-1, 72)
+    expected: CALLER: precondition x >= 0 -> invariant horizontalDensity >= 0 broken on the result
+src/main/java/org/apache/commons/imaging/PixelDensity.java:50: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:55: verify: JML precondition is false
+        return new PixelDensity(x, y, PIXEL_PER_INCH);
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:107: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:55:
+    private PixelDensity(final double horizontalDensity, final double verticalDensity, final int unitLength) {
+            ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:101: verify: JML precondition is false
+    /*@ private normal_behavior
+                ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:107: verify: JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int)
+    private PixelDensity(final double horizontalDensity, final double verticalDensity, final int unitLength) {
+            ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:107:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:55: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int), returning to org.apache.commons.imaging.PixelDensity.createFromPixelsPerInch(double,double)
+        return new PixelDensity(x, y, PIXEL_PER_INCH);
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:55:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:54: verify: JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.createFromPixelsPerInch(double,double) (for result type)
+    public static PixelDensity createFromPixelsPerInch(final double x, final double y) {
+                               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:54:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:122: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawHorizontalDensity()
+    public double getRawHorizontalDensity() {
+                  ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:122:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:135: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawVerticalDensity()
+    public double getRawVerticalDensity() {
+                  ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:135:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+    -> result: PixelDensity(h=-1.0, v=72.0)
+
+=== [PD-08] createFromPixelsPerMetre(Double.NaN, 72)
+    expected: CALLER: NaN >= 0 is false -> precondition and invariant
+src/main/java/org/apache/commons/imaging/PixelDensity.java:65: verify: JML precondition is false
+    /*@ public normal_behavior
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:70: verify: JML precondition is false
+        return new PixelDensity(x, y, PIXEL_PER_METRE);
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:107: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:70:
+    private PixelDensity(final double horizontalDensity, final double verticalDensity, final int unitLength) {
+            ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:101: verify: JML precondition is false
+    /*@ private normal_behavior
+                ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:107: verify: JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int)
+    private PixelDensity(final double horizontalDensity, final double verticalDensity, final int unitLength) {
+            ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:107:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:70: verify: JML assumed invariant is false on leaving method org.apache.commons.imaging.PixelDensity.PixelDensity(double,double,int), returning to org.apache.commons.imaging.PixelDensity.createFromPixelsPerMetre(double,double)
+        return new PixelDensity(x, y, PIXEL_PER_METRE);
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:70:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:69: verify: JML invariant is false on leaving method org.apache.commons.imaging.PixelDensity.createFromPixelsPerMetre(double,double) (for result type)
+    public static PixelDensity createFromPixelsPerMetre(final double x, final double y) {
+                               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:69:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:122: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawHorizontalDensity()
+    public double getRawHorizontalDensity() {
+                  ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:122:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:122: verify: JML postcondition is false
+    public double getRawHorizontalDensity() {
+                  ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:119: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:122:
+      @   ensures \result == horizontalDensity;
+          ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:135: verify: JML assumed invariant is false on entering method org.apache.commons.imaging.PixelDensity.getRawVerticalDensity()
+    public double getRawVerticalDensity() {
+                  ^
+src/main/java/org/apache/commons/imaging/PixelDensity.java:99: verify: Associated declaration: src/main/java/org/apache/commons/imaging/PixelDensity.java:135:
+    //@ public invariant horizontalDensity >= 0 && verticalDensity >= 0;
+               ^
+    -> result: PixelDensity(h=NaN, v=72.0)
+
+=== END: 52 scenarios, 18 ended with a Java exception

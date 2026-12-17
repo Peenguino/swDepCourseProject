@@ -1,0 +1,13 @@
+src/main/java/org/apache/commons/imaging/common/RationalNumber.java:46: warning: No visible specifications for this call site: org.apache.commons.imaging.common.RationalNumber.toString() called from org.apache.commons.imaging.common.RationalNumber.Option.toString()
+            return rationalNumber.toString();
+                                          ^
+src/main/java/org/apache/commons/imaging/common/Allocator.java:99: Note: Not implemented for runtime assertion checking: ensures clause containing \fresh
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+                        ^
+src/main/java/org/apache/commons/imaging/common/Allocator.java:119: Note: Not implemented for runtime assertion checking: ensures clause containing \fresh
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+                        ^
+src/main/java/org/apache/commons/imaging/common/Allocator.java:280: Note: Not implemented for runtime assertion checking: ensures clause containing \fresh
+      @   ensures \fresh(\result); // separate clause: RAC does not implement \fresh and skips it
+                        ^
+1 warning

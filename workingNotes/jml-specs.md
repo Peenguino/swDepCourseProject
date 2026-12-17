@@ -8,7 +8,7 @@ Le specifiche sono commenti `/*@ ... @*/` e `//@`. Le uniche due modifiche al co
 - [x] Componenti verificabili identificati (*Classi specificate*)
 - [x] Precondizioni, postcondizioni e invarianti aggiunti
 - [~] ESC: run 1 su 6 classi; run 2 fatto su `SimplePalette`, `Allocator` e `RationalNumber`; `ImageService` corretto ma non rieseguito (strada b)
-- [ ] RAC
+- [x] RAC: libreria (52 scenari) e backend (run 1: 38 scenari, run 2: 39) eseguiti e analizzati; log in `workingNotes/rac/`
 - [~] `reports/verification.md`: scritta la parte statica (circa 3.350 caratteri su 5.000), linkato dal `README.md`; manca il commit
 
 ## Classi specificate
@@ -107,11 +107,15 @@ Versione: **OpenJML 21.0.29** (`openjml-ubuntu-24.04-21.0.29.zip`), che include 
   # stesso schema per ImageService.java
   ```
   ESC verifica anche le classi usate dal file che trova in `-sourcepath`: per esempio `Palette` e `ImagingException` compaiono nel riepilogo di `SimplePalette`.
-- **RAC** (da fare). Si compilano le classi instrumentate in una cartella separata, poi si esegue un driver mettendo quella cartella **prima** di `target/classes`:
+- **RAC**. Si compilano le classi instrumentate in una cartella separata (che deve **esistere già**, altrimenti OpenJML va in crash), poi si esegue un driver mettendo quella cartella **prima** di `target/classes`. I driver e i log RAC stanno in `workingNotes/rac/` (escluso da RAT con `workingNotes/**`).
   ```bash
-  openjml -rac -d target/jml-rac -cp "$LIB_DEPS" -sourcepath src/main/java <le 5 classi della libreria>
-  openjml-java -ea -cp "target/jml-rac:target/classes:$LIB_DEPS" LibraryRacDriver 2>&1 | tee reports/exports/jml-logs/rac-library.log
+  mkdir -p target/jml-rac
+  openjml -rac --spec-math=safe -d target/jml-rac -cp "$LIB_DEPS" -sourcepath src/main/java <le 5 classi della libreria>
+  openjml-java -ea -cp "target/jml-rac:<driver>:target/classes:$LIB_DEPS" LibraryRacDriver 2>&1 | tee workingNotes/rac/rac-library.log
   ```
+  - Con le opzioni di default RAC **segnala la violazione e prosegue** (`verify: JML ... is false`), quindi un solo run raccoglie tutte le violazioni; nei driver ogni scenario è in un try/catch per le eccezioni Java.
+  - Il `java` di sistema è il 27: per RAC si usa `openjml-java` (JDK 21). Libreria in bytecode 8, backend in 21: entrambi ok.
+  - `--spec-math=safe` serve solo per `RationalNumber` (vedi sotto); la libreria si compila tutta con la stessa opzione.
 
 **Problemi incontrati nel setup e come sono stati risolti** (tutti trovati con `openjml -check`):
 1. **`target/classes` nel classpath**: il crash e gli errori falsi descritti sopra. Risolto rispettando la regola del classpath.
@@ -209,7 +213,9 @@ Riepilogo: **Valid 7, Invalid 8, Timeout 1** (`valueOf`), 16 metodi, 34 failure,
 Riepilogo: **Valid 1, Invalid 1**, 2,2 s.
 - `add`: le `Postcondition` alle righe 40 (somma) e 44 (il caso `ArithmeticException`) non sono dimostrate. È un limite (**L**): OpenJML non sa ragionare su `Arrays.stream(...).reduce(0, Math::addExact)`, quindi non collega il risultato a `\sum`.
 - I warning sui trigger SMT dei quantificatori sono solo informativi.
-- Il solo fix possibile sarebbe riscrivere il codice come ciclo: non lo facciamo, la proprietà si verifica con RAC. Non serve un run 2.
+- Il solo fix possibile sarebbe riscrivere il codice come ciclo: non lo facciamo, la proprietà si verifica con RAC.
+- **Run 2 (`esc-SafeOperations-v2.log`)**, dopo aver riscritto la specifica con `(long)` al posto di `(\bigint)` per renderla eseguibile da RAC: **Valid 1, Invalid 1**, ma **16 failure** (prima 4). I 12 nuovi sono `ArithmeticCastRange`: il prover tratta ogni `\sum` di `long` come un cast a `long` e non riesce a dimostrare che non va in overflow (servirebbe un ragionamento non lineare su `values.length`). Lezione: una specifica comoda per RAC può peggiorare ESC.
+- **Run 3 (`esc-SafeOperations-v3.log`)**: il contratto è scritto due volte, `/*-RAC@ ... @*/` con `\bigint` (letto da ESC) e `/*+RAC@ ... @*/` con `long` (letto solo da RAC). Risultato identico al run 1: **Valid 1, Invalid 1, 4 failure**, le stesse 2 `Postcondition` (L). È lo stato finale.
 
 ## ImageAsset, run 1 (`esc-ImageAsset.log`)
 Riepilogo: **Valid 15, Invalid 3**, 18 metodi, 47 failure, circa 17 minuti (quasi tutti in timeout).
@@ -236,5 +242,78 @@ Riepilogo: **Valid 19, Invalid 11, Timeout 1** (`upload`), **Error 1**, 33 metod
 - **S1:** in `ImageResponse` i campi `createdAt` e `updatedAt` sono `/*@ nullable @*/`.
 - **S2:** le clausole `.equals(id)` sono state tolte dalla specifica statica e spostate in clausole `//+RAC@ ensures ...`, attive solo con `-rac`.
 
+# RAC: crash di OpenJML e workaround
+
+La prima compilazione `-rac` è andata in crash su 4 classi su 7 (`SimplePalette`, `PixelDensity`, `ImageAsset` compilavano). Sono bug di OpenJML 21.0.29 in modalità RAC, non presenti in ESC; ognuno è stato isolato su una copia dei sorgenti e corretto con codice equivalente, commentato nel sorgente:
+
+| Classe | Crash | Workaround |
+|---|---|---|
+| `RationalNumber` | `ClassCastException JCAssignOp -> JCBinary` su `n >>= 1` nel `while` di `factoryMethod`; poi `No method of with 1 parameters ... in type \bigint` nella conversione delle specifiche a `\bigint` | `n = n >> 1` (stesso bytecode); compilazione RAC con `--spec-math=safe` |
+| `Allocator` | `MISMATCHED BLOCKS-CBX` sulla chiamata a `Integer.getInteger` (blocco `static`); `NPE origin is null` su `ArrayList::new`; `JmlNotImplementedException: \fresh` dentro una `&&` | `getInteger` spostato nell'helper privato `readLimit()` marcato `//@ skiprac`; lambda `n -> new ArrayList<>(n)`; `ensures \fresh(\result)` separata da `ensures \result.length == request` (RAC salta `\fresh`) |
+| `SafeOperations` | `NPE origin is null` su `Math::addExact`; `AssertionError` su `\sum` di `\bigint` | lambda `(a, b) -> Math.addExact(a, b)`; contratto duplicato `-RAC`/`+RAC` (`\bigint` per ESC, `long` per RAC, esatto: somme parziali < 2^62) |
+| `ImageService` | `NPE origin is null` su `ImageResponse::from` | lambda `asset -> ImageResponse.from(asset)` |
+
+Possibile effetto collaterale: SonarCloud potrebbe segnalare le lambda come smell (S1612, "usa un method reference"); sono giustificate dal commento.
+
+**Primo segnale RAC** (prova su `SafeOperations`): `add(MAX_VALUE, 1, -1)` lancia `ArithmeticException` come da contratto, ma RAC segnala `JML unexpected exception for the signals_only clause` perché la specifica JDK di `IntStream.reduce` (`IntStream.jml:23-26`) non prevede eccezioni → **L** (specifica JDK incompleta).
+
+## RAC libreria: risultati (`workingNotes/rac/rac-library.log`, `rac-library-summary.txt`)
+
+Driver `workingNotes/rac/LibraryRacDriver.java`, script `run-library-rac.sh`. **52 scenari, circa 5 s**: 34 senza violazioni, 18 con violazioni, 18 terminati con un'eccezione Java (attese, catturate dal driver). Ogni scenario dichiara l'esito atteso (`OK`, `CALLER` = precondizione violata apposta dal driver, `B`/`L` = verifica a runtime di un risultato ESC).
+
+**Ipotesi B confermate a runtime**
+- `RN-05` `negate()` di `MIN_VALUE` → risultato `2147483648/1` signed: precondizione del costruttore privato, invariante in uscita da costruttore e `negate` (**ipotesi 1**).
+- `RN-06` `negate()` unsigned con divisore 2^31 → stesse violazioni (**ipotesi 2**).
+- `RN-10` `factoryMethod(MIN_VALUE, -1)` → `ArithmeticCastRange` sul cast `(int) n` e `postcondition` "stesso valore": restituisce `-2147483648/1` invece di `2147483648/1` (**ipotesi 3**, la stessa vista da ESC).
+- `RN-15` `valueOf(NaN)` → `new RationalNumber(1, 0)`: precondizione `divisor != 0`, poi 9 violazioni a cascata dell'invariante (in `Option.factory`, `Option(...)`, sul risultato). Restituisce `1/0` (**ipotesi 4**).
+- `RN-16` `valueOf(1e-12)` → `approx + 1` va in overflow (rilevato perché il codice è instrumentato in aritmetica *safe*): il limite inferiore intermedio diventa `1/MIN_VALUE`, cioè negativo. Il risultato finale `1/2147483647` è comunque il più vicino rappresentabile, quindi l'effetto qui è mascherato: **B** (overflow silenzioso), senza danni visibili in questo input.
+- `AL-11..15` `char/short/long/float/doubleArray(-1)` → `NegativeArraySizeException` non documentata, nessuna violazione JML perché i metodi non hanno specifica (**B** di ESC `PossiblyNegativeSize` confermato).
+
+**Limiti L di ESC risolti a runtime (il codice rispetta la specifica)**
+- `AL-05`, `AL-08`: `check(int,int)` / `check(long,int)` con overflow → `AllocationRequestException`, nessuna violazione. Gli avvisi ESC erano dovuti solo a `Math.multiplyExact`/`toIntExact` senza specifica.
+- `RN-08`: `negate()` unsigned non riducibile → `NumberFormatException` permessa da `signals_only`, nessuna violazione: l'`ExceptionList` di ESC (riga 365) era un falso positivo.
+- `SP-04`: `new SimplePalette(null)` lancia proprio `NullPointerException`: l'`ExceptionList` di ESC era dovuto alla specifica incompleta di `Objects.requireNonNull`.
+- `SO-03..05`: la nostra specifica di `add` è rispettata (`ArithmeticException` nel caso di overflow). RAC però segnala `signals condition is false` + `unexpected exception for the signals_only clause` sulla **chiamata a `IntStream.reduce`**: in `$OPENJML_HOME/specs/java/util/stream/IntStream.jml:23-26` `reduce` è `normal_behavior`, quindi non può lanciare. **L** (specifica JDK incompleta), lo stesso tipo di limite visto in ESC.
+- `SO-04` `add(MAX_VALUE, 1, -1)`: `ArithmeticException` anche se il totale sta in un int. Conferma la scelta di quantificare su **tutte le somme parziali** nella precondizione.
+
+**Scoperte nuove di RAC (non viste da ESC)**
+- `RN-11` `factoryMethod(2^40, 3)`: oltre alla precondizione (percorso lasciato volutamente senza specifica), RAC segnala `ArithmeticCastRange` sul cast `(int) n` e il metodo **restituisce `0/1`**. Il ciclo di troncamento si ferma quando `|d| <= 1` anche se `n` è ancora fuori dal range int, e il cast lo azzera. È un **B nuovo**, nel percorso che non avevamo specificato. È raggiungibile da `valueOf`, che chiama `factoryMethod` con somme di due int (fino a 2^32).
+- `SP-04` `new SimplePalette(null)`: `invariant is false on leaving method SimplePalette(...)`. Per la semantica di JML gli invarianti valgono anche all'**uscita eccezionale** di un costruttore, ma qui il costruttore lancia prima di assegnare `palette`, che resta `null`. L'oggetto non è raggiungibile da nessuno, quindi non è un difetto del codice: è una **sottigliezza della semantica JML**. ESC non l'aveva vista perché non sapeva che `requireNonNull` lancia. Classificata **S** (specifica troppo forte per il caso eccezionale), da documentare e non correggere.
+- `PD-08` `createFromPixelsPerMetre(NaN, 72)`: oltre alle violazioni attese (precondizione, invariante), fallisce la **postcondizione del getter** `\result == horizontalDensity`, perché `NaN == NaN` è falso. È la stessa trappola di NaN incontrata con ESC su `doubleValue`; qui è una conseguenza dello stato già invalido.
+
+**Violazioni del chiamante (`CALLER`), tutte rilevate come previsto**: `RN-03` (divisore 0), `AL-09` (`byteArray(-1)`), `SP-05/06` (indice fuori range), `PD-05/06` (conversione di una densità senza unità: senza RAC il codice restituisce silenziosamente `Infinity` e `NaN`), `PD-07/08` (densità negativa o NaN: precondizioni della factory e del costruttore privato, invariante sul risultato). RAC indica sempre il punto di chiamata: è il contratto che sposta la colpa sul chiamante.
+
+**Tutto OK (0 violazioni)**: `RN-01/02/04/07/09/12/13/14`, `AL-01..04/06/07/10`, `SO-01/02/06/07`, `SP-01..03`, `PD-01..04`. In particolare il loop invariant e il `decreases` di `getPaletteIndex` reggono a runtime, così come la copia difensiva (`SP-02`) e le 18 conversioni di `PixelDensity`.
+
+## RAC backend: risultati
+
+Driver `workingNotes/rac/BackendRacDriver.java`, script `run-backend-rac.sh` (con `LOG_SUFFIX=-v2` conserva i log del run precedente). Niente Spring né database: repository in memoria (proxy dinamico di `ImageAssetRepository` che chiama `onCreate`/`onUpdate` su `save`, come JPA), `MockMultipartFile`, storage temporaneo in `backend/target/jml-rac/`. Circa 5 s per run.
+
+**Run 1 (`rac-backend.log`, `rac-backend-summary.txt`), 38 scenari.** Due problemi, uno del driver e uno della specifica:
+- **Contaminazione tra scenari (errore del driver).** IS-11 (upload con titolo di 121 caratteri) ha lasciato nel repository una riga che viola l'invariante, e IS-22 ha portato a 121 caratteri il titolo dell'immagine condivisa. Di conseguenza IS-13, IS-23, IS-25 e IS-29 mostrano 11-35 violazioni a cascata che non sono loro: RAC segnala l'invariante rotto **a ogni accesso successivo** all'oggetto. Corretto isolando gli scenari `CALLER` (`sandboxed`: snapshot e ripristino del repository; IS-21/22 lavorano su un asset usa e getta). Il fenomeno è riprodotto apposta in IS-31.
+- **S: `UpdateImageRequest.description` `non_null` per default.** IS-18/20/21 (`update` con descrizione `null`, che l'API ammette e che `update()` gestisce) violano la precondizione del costruttore del record, il campo non-null e il valore di ritorno di `description()`. ESC non l'aveva visto perché non verifica il chiamante (il controller). **Fix:** prima `/*@ nullable @*/` sul componente, che però **non ha effetto**: sesto bug di OpenJML 21.0.29, riprodotto su un record minimo (il modificatore `nullable` su un componente di record viene ignorato se lo stesso componente ha un'annotazione Java come `@Size`, in qualunque ordine; `ImageResponse` non ne soffre perché i suoi componenti `nullable` non hanno annotazioni). Fix definitivo: `/*@ nullable_by_default @*/` sul record e `request.title() != null` esplicito nella precondizione di `ImageService.update` (lo garantisce `@NotBlank`). `-check` pulito, test del backend verdi (29/29).
+- Inoltre il conteggio dei summary ora include le righe `Runtime exception while evaluating ... undefined` (marcate `UNDEFINED`), che non contengono `verify:`.
+
+**Run 2 (`rac-backend-v2.log`, `rac-backend-summary-v2.txt`), 39 scenari**: 27 senza violazioni, 12 con violazioni, 12 terminati con un'eccezione Java (attese).
+
+*Ipotesi e risultati ESC verificati a runtime*
+- **IA-02** `onCreate`/`onUpdate`: nessuna violazione. Gli avvisi ESC (`Instant.now()` senza specifica) erano solo **L**.
+- **IA-06** costruttore `protected` richiesto da JPA: **B per scelta di design confermato**, ma con una lezione sui limiti di RAC. L'invariante `title.length() <= 120` con `title == null` lancia NPE durante la valutazione: RAC stampa `Runtime exception while evaluating postconditions - postconditions are undefined in JML` e **non segnala la violazione** (nel run 1, senza chiamare un getter, lo scenario risultava con 0 violazioni). Le violazioni `non-null field is null` emergono solo quando si legge un campo (nel run 2 il driver chiama `getTitle()`). ESC invece l'aveva trovato staticamente (`NullField`): **ESC e RAC sono complementari**.
+- **IA-04, IS-11** titolo di 121 caratteri: **ipotesi confermata**. Né il costruttore di `ImageAsset` né `upload` controllano la lunghezza: il vincolo è garantito solo da `@Size` nel controller. RAC lo intercetta come violazione di precondizione del chiamante e poi dell'invariante sull'oggetto creato. **IS-31** mostra cosa succede se la riga arriva comunque nel repository: 85 violazioni, l'invariante rotto viene segnalato a ogni lettura (`findAll`, `ImageResponse.from`, i getter).
+- **IS-10** titolo `"   "`: precondizione `isNotBlank` violata, e il servizio salva un titolo vuoto (anche qui il vincolo è solo nel controller, `@NotBlank`). I model method `isNotBlank`/`isTrimmed`, che in ESC davano un errore interno (`unknown constant i`), in RAC funzionano.
+- **IS-16** entità mai salvata (timestamp `null`): 0 violazioni, il **fix S1** dopo ESC (`ImageResponse` con timestamp `nullable`) funziona.
+- **IS-17** repository difettoso che restituisce un'altra riga: 3 violazioni di postcondizione, esattamente le clausole **solo-RAC** `//+RAC@ ensures \result.getId().equals(id)` (`getAsset`, riga 223) e `\result.id().equals(id)` (`findById`, riga 85). Il **fix S2** (spostare `UUID.equals` in clausole solo-RAC) è l'unico modo di verificare questa proprietà.
+- **IS-12** errore del database su `save`: l'eccezione viene propagata e il file salvato viene eliminato (file su disco 4 prima, 4 dopo): `deleteQuietly` funziona.
+- **IS-27** `convertToPng` con il file mancante: il servizio risponde correttamente 500, ma RAC segnala `unexpected exception for the signals_only clause: java.nio.file.NoSuchFileException` sulla chiamata a `Files.readAllBytes`. In `$OPENJML_HOME/specs/java/nio/file/Files.jml:169-172` il metodo ha solo un caso `normal_behavior`, quindi non può lanciare: **L**, specifica JDK incompleta (come `IntStream.reduce` nella libreria).
+- **IS-03** percorso non valido (`"bad\0path"`): `InvalidPathException` ammessa da `signals_only`, ma RAC segnala l'invariante `storageDir != null` falso all'**uscita eccezionale del costruttore**. È la stessa sottigliezza della semantica JML vista in `SimplePalette(null)` (SP-04): **S**, da documentare.
+- **IS-28** ipotesi `AllocationRequestException` non catturata in `convertToPng`: **non confermata attraverso l'API**. Un PNG con il solo header da 20000×20000 viene rifiutato prima di allocare (`PNG missing image data` → 422). Per arrivare al limite di `Allocator` (1 GB, cioè più di 268M pixel in `int[]`) servirebbe un'immagine molto oltre `MAX_PIXELS` (40M pixel), che `upload` rifiuta già. È `MAX_PIXELS` a proteggere il servizio. *Nota a margine, fuori da RAC:* in un esperimento con la libreria non instrumentata e heap di 512 MB, lo stesso PNG con un `IDAT` vuoto (17000² e 20000²) ha prodotto un `OutOfMemoryError` prima del controllo di `Allocator`. Non è raggiungibile dall'API: solo se il file su disco viene sostituito.
+- **Ipotesi non verificabile:** `deleteQuietly` con `SecurityException`. Sul JDK 21 il SecurityManager non si può più attivare.
+
+*Violazioni del chiamante (`CALLER`), tutte rilevate*: IA-03 (`onUpdate` prima di `onCreate`), IA-04/05/07 (titolo lungo, larghezza 0, `setTitle` lungo), IA-08 (`setDescription(null)`), IS-02 (repository `null`), IS-10/11/21/22 (titolo vuoto o lungo in `upload` e `update`).
+
+*Tutto OK (0 violazioni)*: IA-01/02, IS-01, IS-04..09 (upload valido con trim, nome file troncato a 255, file vuoto, formato sconosciuto, metadati illeggibili, immagine oltre `MAX_PIXELS`), IS-12..16, IS-18..20, IS-23..26, IS-28..30.
+
 ## Da eseguire
-- RAC su tutte le 7 classi (servono i driver).
+- [x] `reports/verification.md` riscritto con tutte le sezioni richieste (4.966 caratteri).
+- [x] Log RAC finali copiati in `reports/exports/jml-logs/` (`rac-*.log`, `rac-*-summary*.txt`). Driver e script restano in `workingNotes/rac/` e sono linkati dal report.
+- [ ] Commit.
